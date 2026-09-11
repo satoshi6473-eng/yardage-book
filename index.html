@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Yardage">
+<meta name="theme-color" content="#1b4332">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>ヤーデージブック おおむらさきGC</title>
+<style>
+:root{
+  --green:#1b4332; --green2:#2d6a4f; --ink:#1a1a1a; --muted:#666; --bg:#f4f5f2; --card:#fff; --line:#d9ddd6;
+  --accent:#e63946; --yellow:#ffd60a; --blue:#1d6fd6;
+  --safe-top:env(safe-area-inset-top,0px); --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;font-size:15px;-webkit-text-size-adjust:100%}
+body{overscroll-behavior:none}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:8px 12px;min-height:40px}
+button.primary{background:var(--green2);color:#fff;border-color:var(--green2)}
+button.danger{background:#fff;color:var(--accent);border-color:var(--accent)}
+button:disabled{opacity:.45}
+input,textarea,select{font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;background:#fff;color:var(--ink);width:100%}
+textarea{min-height:88px;resize:vertical}
+h1,h2,h3{margin:0}
+.view{display:none;position:fixed;inset:0;flex-direction:column;padding-top:var(--safe-top)}
+.view.active{display:flex}
+header.bar{background:var(--green);color:#fff;display:flex;align-items:center;gap:8px;padding:8px 10px;min-height:52px;flex:none}
+header.bar button{background:transparent;color:#fff;border-color:rgba(255,255,255,.35);padding:6px 10px;min-height:36px}
+header.bar .title{flex:1;font-weight:700;font-size:17px;line-height:1.2;text-align:center}
+header.bar .sub{display:block;font-weight:400;font-size:12px;opacity:.9}
+.scroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px 14px calc(16px + var(--safe-bottom))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.card h3{font-size:14px;color:var(--muted);margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.holelist{display:grid;grid-template-columns:1fr;gap:6px}
+.holerow{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:10px;cursor:pointer;min-height:52px}
+.holerow .no{font-weight:800;font-size:18px;width:52px}
+.holerow .meta{flex:1;font-size:13px;color:var(--muted);line-height:1.3}
+.holerow .st{font-size:12px;padding:3px 8px;border-radius:99px;background:#eee;color:#555;white-space:nowrap}
+.holerow .st.ok{background:#d8f3dc;color:#1b4332}
+.mapwrap{position:relative;flex:1;min-height:200px;background:#2a3b2e;overflow:hidden}
+canvas.map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;display:block}
+.attrib{position:absolute;right:4px;bottom:4px;font-size:10px;background:rgba(255,255,255,.85);padding:2px 6px;border-radius:4px;color:#333;pointer-events:none}
+.attrib a{color:#333;pointer-events:auto}
+.hint{position:absolute;left:8px;top:8px;right:60px;background:rgba(0,0,0,.62);color:#fff;padding:8px 10px;border-radius:8px;font-size:13px;line-height:1.35;pointer-events:none}
+.hint:empty{display:none}
+.mapbtns{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
+.mapbtns button{width:42px;height:42px;padding:0;font-size:18px;background:rgba(255,255,255,.92)}
+.readout{position:absolute;left:8px;bottom:26px;background:rgba(0,0,0,.65);color:#fff;font-size:13px;padding:6px 9px;border-radius:8px;pointer-events:none;line-height:1.35}
+.readout:empty{display:none}
+.toolbar{flex:none;display:flex;gap:4px;padding:6px 6px calc(6px + var(--safe-bottom));background:#fff;border-top:1px solid var(--line);overflow-x:auto}
+.toolbar button{flex:1 1 0;min-width:40px;min-height:48px;padding:3px 2px;font-size:11px;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.toolbar button .ic{font-size:18px;font-weight:700}
+.toolbar button.on{background:var(--green2);color:#fff;border-color:var(--green2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:36px;padding:4px 10px;font-size:13px}
+.chips button.on{background:var(--green2);color:#fff;border-color:var(--green2)}
+.chips button.done{border-color:#52b788;background:#d8f3dc}
+.chips button.done.on{background:var(--green2);color:#fff}
+.panel{flex:none;background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(10px + var(--safe-bottom));max-height:46%;overflow:auto}
+.sheet{position:absolute;inset:0;background:rgba(255,255,255,.98);padding:12px 14px calc(12px + var(--safe-bottom));overflow:auto;display:none;flex-direction:column;gap:10px}
+.sheet.open{display:flex}
+label.f{display:block;font-size:13px;color:var(--muted);margin:6px 0 4px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.small{font-size:12px;color:var(--muted);line-height:1.4}
+#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;align-items:flex-end;justify-content:center}
+#modal.open{display:flex}
+#modal .box{background:#fff;width:100%;max-width:640px;max-height:92%;overflow:auto;border-radius:14px 14px 0 0;padding:14px 14px calc(14px + var(--safe-bottom))}
+table.edit{width:100%;border-collapse:collapse;font-size:13px}
+table.edit th,table.edit td{padding:3px 2px;text-align:center}
+table.edit input{padding:6px 4px;text-align:center;min-width:0}
+table.edit td:first-child{font-weight:700;white-space:nowrap}
+.progress{height:8px;background:#eee;border-radius:99px;overflow:hidden}
+.progress>div{height:100%;background:var(--green2);width:0%}
+
+/* print view */
+#view-print .scroll{background:#888;padding:10px}
+.page{background:#fff;width:210mm;min-height:297mm;margin:0 auto 10px;padding:10mm;display:flex;flex-direction:column;gap:6mm;box-shadow:0 2px 12px rgba(0,0,0,.3)}
+.pcard{flex:1;display:grid;grid-template-columns:92mm 1fr;gap:5mm;border:1px solid #999;border-radius:3mm;padding:4mm;min-height:135mm}
+.pcard .pmap{position:relative;width:92mm;height:127mm;background:#2a3b2e;border:1px solid #ccc}
+.pcard .pmap canvas{width:100%;height:100%;display:block}
+.pcard .pmap .attrib{font-size:8px}
+.pcard h2{font-size:16pt;margin-bottom:2mm}
+.pcard .stat{font-size:11pt;margin-bottom:3mm;line-height:1.5}
+.pcard .txt{font-size:10pt;white-space:pre-wrap;border-top:1px dashed #aaa;padding-top:2mm;margin-top:2mm;min-height:20mm;line-height:1.5}
+.pcard .txt b{display:block;font-size:9pt;color:#555}
+@media print{
+  html,body{background:#fff}
+  .view{display:none!important}
+  #view-print{display:block!important;position:static;padding:0}
+  #view-print header,#view-print .noprint{display:none!important}
+  #view-print .scroll{padding:0;background:#fff;overflow:visible}
+  .page{box-shadow:none;margin:0;width:auto;min-height:auto;padding:0;break-after:page;page-break-after:always;height:277mm}
+  @page{size:A4 portrait;margin:10mm}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ HOME ============ -->
+<section id="view-home" class="view">
+  <header class="bar">
+    <div class="title" id="home-title">ヤーデージブック<span class="sub" id="home-sub"></span></div>
+  </header>
+  <div class="scroll">
+    <div class="card">
+      <div class="grid2">
+        <button class="primary" onclick="openSetup()">📍 ティー/グリーン登録</button>
+        <button onclick="openPrint()">🖨 印刷用ビュー</button>
+        <button onclick="openCourseEdit()">✏️ 距離/Par/HDCP編集</button>
+        <button onclick="openDataModal()">💾 バックアップ/復元</button>
+      </div>
+      <div class="small" style="margin-top:8px" id="home-status"></div>
+    </div>
+    <div class="holelist" id="holelist"></div>
+    <div class="small" style="margin-top:12px">
+      背景地図：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル（シームレス空中写真）</a> 出典：国土地理院。
+      データはこの端末のブラウザ内にのみ保存されます。定期的に「バックアップ」で書き出してください。
+    </div>
+  </div>
+</section>
+
+<!-- ============ HOLE ============ -->
+<section id="view-hole" class="view">
+  <header class="bar">
+    <button onclick="showView('home')" aria-label="一覧">☰</button>
+    <button onclick="stepHole(-1)" aria-label="前のホール">‹</button>
+    <div class="title" id="hole-title"></div>
+    <button onclick="stepHole(1)" aria-label="次のホール">›</button>
+  </header>
+  <div class="mapwrap" id="hole-mapwrap">
+    <canvas class="map" id="hole-map"></canvas>
+    <div class="hint" id="hole-hint"></div>
+    <div class="mapbtns">
+      <button onclick="holeOrient()" title="ティー→グリーンの向きに戻す">⟲</button>
+      <button id="btn-gps" onclick="toggleGPS()" title="現在地">◎</button>
+    </div>
+    <div class="readout" id="hole-readout"></div>
+    <div class="attrib">出典：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a></div>
+    <div class="sheet" id="memo-sheet">
+      <div class="row" style="justify-content:space-between"><b id="memo-title"></b><button onclick="closeMemo()">閉じる</button></div>
+      <label class="f">メモ（ハザード、傾斜、注意点）</label>
+      <textarea id="memo-notes" placeholder="例：右バンカー手前まで230y。左は谷。"></textarea>
+      <label class="f">番手プラン</label>
+      <textarea id="memo-plan" placeholder="例：1W→9I。風が強い日は3Wで刻む。"></textarea>
+      <div class="small">入力は自動保存されます。</div>
+    </div>
+  </div>
+  <div class="toolbar" id="hole-tools">
+    <button data-tool="pan" class="on"><span class="ic">✋</span>移動</button>
+    <button data-tool="x"><span class="ic" style="color:var(--accent)">✕</span>×印</button>
+    <button data-tool="target"><span class="ic" style="color:#c9a800">◎</span>狙い</button>
+    <button data-tool="line"><span class="ic">╱</span>線</button>
+    <button data-tool="measure"><span class="ic">📏</span>距離</button>
+    <button data-tool="erase"><span class="ic">🧹</span>消す</button>
+    <button onclick="undoMark()"><span class="ic">↶</span>戻す</button>
+    <button onclick="openMemo()"><span class="ic">📝</span>メモ</button>
+  </div>
+</section>
+
+<!-- ============ SETUP ============ -->
+<section id="view-setup" class="view">
+  <header class="bar">
+    <button onclick="showView('home')">‹ 戻る</button>
+    <div class="title">ティー/グリーン登録<span class="sub">写真を見てティーとグリーン中央をタップ</span></div>
+    <button onclick="setupUndo()" id="setup-undo" disabled>取消</button>
+  </header>
+  <div class="mapwrap">
+    <canvas class="map" id="setup-map"></canvas>
+    <div class="hint" id="setup-hint"></div>
+    <div class="mapbtns">
+      <button onclick="setupZoomCourse()" title="コース全体">⌂</button>
+      <button onclick="setupZoomHole()" title="このホールへ">⤢</button>
+    </div>
+    <div class="attrib">出典：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a></div>
+  </div>
+  <div class="panel">
+    <div class="chips" id="setup-chips"></div>
+    <div class="row" style="margin-top:8px">
+      <button onclick="setupClearHole()" class="danger">このホールの位置を削除</button>
+      <span class="small">1本指ドラッグで移動、2本指で拡大・回転。タップで登録。</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRINT ============ -->
+<section id="view-print" class="view">
+  <header class="bar">
+    <button onclick="showView('home')">‹ 戻る</button>
+    <div class="title">印刷用（A4・1ページ2ホール）</div>
+    <button onclick="window.print()">🖨 印刷</button>
+  </header>
+  <div class="scroll" id="print-pages"></div>
+</section>
+
+<div id="modal" onclick="if(event.target===this)closeModal()"><div class="box" id="modal-box"></div></div>
+
+<script>
+'use strict';
+/* =========================================================
+   設定・コースデータ
+   ========================================================= */
+const STORAGE_KEY = 'yardagebook.omurasaki.v1';
+const TILE_CACHE = 'gsi-tiles-v1';
+const TILE_MAX_Z = 18;
+const tileUrl = (z, x, y) => `https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/${z}/${x}/${y}.jpg`;
+const COURSE = { name: 'おおむらさきゴルフ倶楽部', sub: '西コース・中コース', center: [36.067237, 139.336315] };
+// 出典: Shot Navi ゴルフ場ガイド (2023年3月更新) / 転記後に「距離/Par/HDCP編集」で修正可
+const SEED = [
+  ['西',1,5,560,537,455],['西',2,4,356,333,264],['西',3,4,443,420,375],['西',4,3,164,144,110],['西',5,4,343,324,210],
+  ['西',6,4,447,420,354],['西',7,4,362,338,282],['西',8,3,186,164,114],['西',9,5,518,497,433],
+  ['中',1,5,516,496,439],['中',2,4,379,351,286],['中',3,4,445,425,265],['中',4,4,360,336,281],['中',5,3,169,144,110],
+  ['中',6,4,406,381,309],['中',7,3,207,181,123],['中',8,4,358,330,276],['中',9,5,545,507,447],
+];
+const TEE_KEYS = ['back', 'reg', 'ladies'];
+
+function defaultData() {
+  return {
+    version: 1,
+    teeLabels: { back: 'Back', reg: 'Reg', ladies: 'Ladies' },
+    showTees: ['back', 'reg'],
+    holes: SEED.map(([c, n, par, back, reg, ladies]) => ({
+      id: c + n, course: c, no: n, par, hdcp: null,
+      yards: { back, reg, ladies }, tee: null, green: null, notes: '', plan: '', marks: []
+    }))
+  };
+}
+let data = loadData();
+function loadData() {
+  const d = defaultData();
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const s = JSON.parse(raw);
+      if (s.teeLabels) Object.assign(d.teeLabels, s.teeLabels);
+      if (Array.isArray(s.showTees)) d.showTees = s.showTees;
+      if (Array.isArray(s.holes)) for (const h of d.holes) {
+        const sh = s.holes.find(x => x.id === h.id);
+        if (sh) { Object.assign(h, sh); h.yards = Object.assign({}, h.yards, sh.yards || {}); h.marks = sh.marks || []; }
+      }
+    }
+  } catch (e) { console.warn('load failed', e); }
+  return d;
+}
+let saveTimer = null;
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+    catch (e) { alert('保存に失敗しました: ' + e.message); }
+  }, 150);
+}
+const holeLabel = h => `${h.course}${h.no}`;
+const holeName = h => `${h.course}コース ${h.no}番`;
+
+/* =========================================================
+   地理計算（Webメルカトル / 距離）
+   ========================================================= */
+function project(lat, lng) {            // → 世界座標（zoom0で256px幅）
+  const s = Math.sin(lat * Math.PI / 180);
+  return [256 * (lng / 360 + 0.5), 256 * (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI))];
+}
+function unproject(x, y) {
+  const n = Math.PI - 2 * Math.PI * y / 256;
+  return [180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n))), (x / 256 - 0.5) * 360];
+}
+function distM(a, b) {                   // haversine [lat,lng]
+  const R = 6371008.8, r = Math.PI / 180;
+  const dLat = (b[0] - a[0]) * r, dLng = (b[1] - a[1]) * r;
+  const s = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(s));
+}
+const yd = (a, b) => Math.round(distM(a, b) / 0.9144);
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+/* =========================================================
+   タイルキャッシュ
+   ========================================================= */
+const tiles = {
+  cache: new Map(), views: new Set(),
+  get(z, x, y) {
+    const key = `${z}/${x}/${y}`;
+    let e = this.cache.get(key);
+    if (e) return e;
+    if (this.cache.size > 700) { let n = 150; for (const k of this.cache.keys()) { this.cache.delete(k); if (--n <= 0) break; } }
+    const img = new Image();
+    e = { img, ok: false, err: false };
+    img.onload = () => { e.ok = true; for (const v of this.views) v.invalidate(); };
+    img.onerror = () => { e.err = true; };
+    img.src = tileUrl(z, x, y);
+    this.cache.set(key, e);
+    return e;
+  }
+};
+
+/* =========================================================
+   MapView: canvas スリッピーマップ（回転対応）
+   ========================================================= */
+class MapView {
+  constructor(canvas, opts = {}) {
+    this.canvas = canvas; this.ctx = canvas.getContext('2d');
+    this.center = project(...COURSE.center); this.zoom = 15.5; this.rot = 0;
+    this.minZoom = 12; this.maxZoom = 20;
+    this.overlay = opts.overlay || null;   // (ctx, view) => void
+    this.onTap = opts.onTap || null;       // (latlng, screenpt) => void
+    this.interactive = opts.interactive !== false;
+    this.pointers = new Map(); this.drag = null; this.pinch = null; this.multi = false;
+    this._raf = 0;
+    tiles.views.add(this);
+    if (this.interactive) this.bind();
+    this.resize();
+  }
+  destroy() { tiles.views.delete(this); }
+  resize() {
+    const r = this.canvas.getBoundingClientRect();
+    this.w = Math.max(1, r.width); this.h = Math.max(1, r.height);
+    this.dpr = Math.min(window.devicePixelRatio || 1, 3);
+    this.canvas.width = Math.round(this.w * this.dpr); this.canvas.height = Math.round(this.h * this.dpr);
+    this.invalidate();
+  }
+  invalidate() { if (!this._raf) this._raf = requestAnimationFrame(() => { this._raf = 0; this.draw(); }); }
+  // 座標変換
+  toScreen(w) {
+    const s = 2 ** this.zoom, dx = (w[0] - this.center[0]) * s, dy = (w[1] - this.center[1]) * s;
+    const c = Math.cos(this.rot), n = Math.sin(this.rot);
+    return [c * dx - n * dy + this.w / 2, n * dx + c * dy + this.h / 2];
+  }
+  fromScreen(p) {
+    const px = p[0] - this.w / 2, py = p[1] - this.h / 2, c = Math.cos(this.rot), n = Math.sin(this.rot), s = 2 ** this.zoom;
+    return [this.center[0] + (c * px + n * py) / s, this.center[1] + (-n * px + c * py) / s];
+  }
+  llToScreen(ll) { return this.toScreen(project(ll[0], ll[1])); }
+  screenToLL(p) { const w = this.fromScreen(p); return unproject(w[0], w[1]); }
+  metersPerPx() { const lat = unproject(...this.center)[0]; return 40075016.686 * Math.cos(lat * Math.PI / 180) / (256 * 2 ** this.zoom); }
+  // 表示: point を screen 位置に固定したまま center を決める
+  anchor(worldPt, screenPt) {
+    const px = screenPt[0] - this.w / 2, py = screenPt[1] - this.h / 2, c = Math.cos(this.rot), n = Math.sin(this.rot), s = 2 ** this.zoom;
+    this.center = [worldPt[0] - (c * px + n * py) / s, worldPt[1] - (-n * px + c * py) / s];
+  }
+  fitPoints(lls, pad = 0.15) {
+    const ws = lls.map(l => project(l[0], l[1]));
+    const xs = ws.map(w => w[0]), ys = ws.map(w => w[1]);
+    const minx = Math.min(...xs), maxx = Math.max(...xs), miny = Math.min(...ys), maxy = Math.max(...ys);
+    this.rot = 0; this.center = [(minx + maxx) / 2, (miny + maxy) / 2];
+    const dw = Math.max(maxx - minx, 1e-9), dh = Math.max(maxy - miny, 1e-9);
+    this.zoom = clamp(Math.log2(Math.min(this.w * (1 - 2 * pad) / dw, this.h * (1 - 2 * pad) / dh)), this.minZoom, 18.5);
+    this.invalidate();
+  }
+  // ティー→グリーンが上になるように向きと縮尺を合わせる
+  fitHole(h, portion = 0.72) {
+    if (h.tee && h.green) {
+      const a = project(...h.tee), b = project(...h.green);
+      const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1e-9;
+      this.rot = -Math.PI / 2 - Math.atan2(dy, dx);
+      this.zoom = clamp(Math.log2(this.h * portion / len), this.minZoom, 19.5);
+      this.center = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    } else if (h.tee || h.green) {
+      this.rot = 0; this.zoom = 17.5; this.center = project(...(h.tee || h.green));
+    } else { this.rot = 0; this.zoom = 15.5; this.center = project(...COURSE.center); }
+    this.invalidate();
+  }
+  draw() {
+    const ctx = this.ctx, dpr = this.dpr, W = this.w, H = this.h;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#2a3b2e'; ctx.fillRect(0, 0, W, H);
+    // タイル
+    const tz = clamp(Math.round(this.zoom), 5, TILE_MAX_Z);
+    const n = 2 ** tz, tileWorld = 256 / n;               // 1タイルの世界座標幅
+    const corners = [[0, 0], [W, 0], [0, H], [W, H]].map(p => this.fromScreen(p));
+    const minx = Math.min(...corners.map(c => c[0])), maxx = Math.max(...corners.map(c => c[0]));
+    const miny = Math.min(...corners.map(c => c[1])), maxy = Math.max(...corners.map(c => c[1]));
+    const x0 = clamp(Math.floor(minx / tileWorld), 0, n - 1), x1 = clamp(Math.floor(maxx / tileWorld), 0, n - 1);
+    const y0 = clamp(Math.floor(miny / tileWorld), 0, n - 1), y1 = clamp(Math.floor(maxy / tileWorld), 0, n - 1);
+    if ((x1 - x0 + 1) * (y1 - y0 + 1) > 500) return;      // 異常時は描かない
+    const s = 2 ** this.zoom, size = tileWorld * s;
+    ctx.save();
+    ctx.translate(W / 2, H / 2); ctx.rotate(this.rot);
+    ctx.imageSmoothingEnabled = true;
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
+      const ox = (x * tileWorld - this.center[0]) * s, oy = (y * tileWorld - this.center[1]) * s;
+      const e = tiles.get(tz, x, y);
+      if (e.ok) { ctx.drawImage(e.img, ox, oy, size + 0.6, size + 0.6); continue; }
+      // 未読込: 親タイルの一部で代用
+      for (let k = 1; k <= 5 && tz - k >= 5; k++) {
+        const pe = tiles.cache.get(`${tz - k}/${x >> k}/${y >> k}`);
+        if (pe && pe.ok) {
+          const sub = 256 / 2 ** k;
+          ctx.drawImage(pe.img, (x % 2 ** k) * sub, (y % 2 ** k) * sub, sub, sub, ox, oy, size + 0.6, size + 0.6);
+          break;
+        }
+      }
+    }
+    ctx.restore();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (this.overlay) this.overlay(ctx, this);
+  }
+  // ---- ジェスチャ ----
+  bind() {
+    const c = this.canvas;
+    c.addEventListener('pointerdown', e => {
+      try { c.setPointerCapture(e.pointerId); } catch (_) {}
+      this.pointers.set(e.pointerId, [e.offsetX, e.offsetY]);
+      if (this.pointers.size === 1) {
+        this.multi = false;
+        this.drag = { start: [e.offsetX, e.offsetY], center: this.center.slice(), moved: false };
+      } else if (this.pointers.size === 2) {
+        this.multi = true; this.drag = null;
+        const [a, b] = [...this.pointers.values()];
+        const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        this.pinch = { dist: Math.hypot(b[0] - a[0], b[1] - a[1]), ang: Math.atan2(b[1] - a[1], b[0] - a[0]), zoom: this.zoom, rot: this.rot, world: this.fromScreen(mid) };
+      }
+      e.preventDefault();
+    });
+    c.addEventListener('pointermove', e => {
+      if (!this.pointers.has(e.pointerId)) return;
+      this.pointers.set(e.pointerId, [e.offsetX, e.offsetY]);
+      if (this.pointers.size === 1 && this.drag) {
+        const d = this.drag, dx = e.offsetX - d.start[0], dy = e.offsetY - d.start[1];
+        if (!d.moved && Math.hypot(dx, dy) > 7) d.moved = true;
+        if (d.moved) {
+          const cc = Math.cos(this.rot), n = Math.sin(this.rot), s = 2 ** this.zoom;
+          this.center = [d.center[0] - (cc * dx + n * dy) / s, d.center[1] - (-n * dx + cc * dy) / s];
+          this.invalidate();
+        }
+      } else if (this.pointers.size >= 2 && this.pinch) {
+        const [a, b] = [...this.pointers.values()], p = this.pinch;
+        const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        const dist = Math.hypot(b[0] - a[0], b[1] - a[1]), ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+        this.zoom = clamp(p.zoom + Math.log2(Math.max(dist, 1) / Math.max(p.dist, 1)), this.minZoom, this.maxZoom);
+        if (this.rotatable !== false) this.rot = p.rot + (ang - p.ang);
+        this.anchor(p.world, mid);
+        this.invalidate();
+      }
+      e.preventDefault();
+    });
+    const up = e => {
+      if (!this.pointers.has(e.pointerId)) return;
+      this.pointers.delete(e.pointerId);
+      if (this.pointers.size === 0) {
+        if (this.drag && !this.drag.moved && !this.multi && this.onTap && e.type !== 'pointercancel') {
+          const p = [e.offsetX, e.offsetY];
+          this.onTap(this.screenToLL(p), p);
+        }
+        this.drag = null; this.pinch = null; this.multi = false;
+      } else if (this.pointers.size === 1) {
+        const [pt] = [...this.pointers.values()];
+        this.pinch = null; this.drag = { start: pt, center: this.center.slice(), moved: true };
+      }
+    };
+    c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+    c.addEventListener('wheel', e => {
+      e.preventDefault();
+      const p = [e.offsetX, e.offsetY], w = this.fromScreen(p);
+      this.zoom = clamp(this.zoom - e.deltaY * 0.0025, this.minZoom, this.maxZoom);
+      this.anchor(w, p); this.invalidate();
+    }, { passive: false });
+    c.addEventListener('dblclick', e => {
+      const p = [e.offsetX, e.offsetY], w = this.fromScreen(p);
+      this.zoom = clamp(this.zoom + 1, this.minZoom, this.maxZoom); this.anchor(w, p); this.invalidate();
+    });
+  }
+}
+
+/* =========================================================
+   描画ヘルパ
+   ========================================================= */
+function txt(ctx, s, x, y, opt = {}) {
+  ctx.font = `${opt.bold ? '700' : '600'} ${opt.size || 12}px system-ui, sans-serif`;
+  ctx.textAlign = opt.align || 'left'; ctx.textBaseline = opt.base || 'middle';
+  ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.lineJoin = 'round';
+  ctx.strokeText(s, x, y); ctx.fillStyle = opt.color || '#fff'; ctx.fillText(s, x, y);
+}
+function drawTee(ctx, p, label) {
+  ctx.beginPath(); ctx.arc(p[0], p[1], 7, 0, Math.PI * 2);
+  ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#111'; ctx.stroke();
+  txt(ctx, 'T', p[0], p[1] + 0.5, { size: 10, bold: true, align: 'center', color: '#111' });
+  ctx.lineWidth = 0.001; // reset
+  if (label) txt(ctx, label, p[0] + 10, p[1], { size: 12, bold: true });
+}
+function drawGreen(ctx, p, label) {
+  ctx.beginPath(); ctx.arc(p[0], p[1], 6, 0, Math.PI * 2);
+  ctx.fillStyle = '#e63946'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[0], p[1] - 22); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(p[0], p[1] - 22); ctx.lineTo(p[0] + 12, p[1] - 17); ctx.lineTo(p[0], p[1] - 12); ctx.closePath();
+  ctx.fillStyle = '#e63946'; ctx.fill();
+  if (label) txt(ctx, label, p[0] + 10, p[1] + 8, { size: 12, bold: true });
+}
+function drawX(ctx, p, r = 8) {
+  ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(p[0] - r, p[1] - r); ctx.lineTo(p[0] + r, p[1] + r); ctx.moveTo(p[0] + r, p[1] - r); ctx.lineTo(p[0] - r, p[1] + r); ctx.stroke();
+  ctx.lineWidth = 3; ctx.strokeStyle = '#ff2d3a'; ctx.stroke();
+}
+function drawTarget(ctx, p) {
+  ctx.beginPath(); ctx.arc(p[0], p[1], 9, 0, Math.PI * 2); ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.stroke();
+  ctx.lineWidth = 2.5; ctx.strokeStyle = '#ffd60a'; ctx.stroke();
+  ctx.beginPath(); ctx.arc(p[0], p[1], 2.5, 0, Math.PI * 2); ctx.fillStyle = '#ffd60a'; ctx.fill();
+}
+function drawLine(ctx, a, b, color = '#fff', dash = null) {
+  ctx.save(); if (dash) ctx.setLineDash(dash); ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]);
+  ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.stroke();
+  ctx.lineWidth = 2.5; ctx.strokeStyle = color; ctx.stroke(); ctx.restore();
+}
+function drawScaleBar(ctx, view) {
+  const px = 91.44 / view.metersPerPx();          // 100yd
+  if (px < 20 || px > view.w * 0.8) return;
+  const x = 10, y = view.h - 12;
+  ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + px, y); ctx.stroke();
+  ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
+  txt(ctx, '100y', x + px / 2, y - 9, { size: 11, align: 'center' });
+}
+// ホールの注記類を描く（ホール画面と印刷で共用）
+function drawHoleOverlay(ctx, view, h, extra = {}) {
+  const T = h.tee && view.llToScreen(h.tee), G = h.green && view.llToScreen(h.green);
+  if (T && G) drawLine(ctx, T, G, 'rgba(255,255,255,.55)', [6, 8]);
+  for (const m of h.marks) {
+    if (m.t === 'line') {
+      const a = view.llToScreen(m.p), b = view.llToScreen(m.q);
+      drawLine(ctx, a, b, '#fff');
+      txt(ctx, `${yd(m.p, m.q)}y`, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 12, { size: 12, align: 'center' });
+    }
+  }
+  for (const m of h.marks) {
+    const p = view.llToScreen(m.p);
+    if (m.t === 'x') drawX(ctx, p);
+    else if (m.t === 'target') {
+      drawTarget(ctx, p);
+      const parts = [];
+      if (h.green) parts.push(`残${yd(m.p, h.green)}`);
+      if (h.tee) parts.push(`T${yd(h.tee, m.p)}`);
+      if (parts.length) txt(ctx, parts.join(' / '), p[0] + 13, p[1], { size: 12, color: '#ffd60a' });
+    }
+  }
+  if (extra.pending) { const p = view.llToScreen(extra.pending); ctx.beginPath(); ctx.arc(p[0], p[1], 5, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); }
+  if (T) drawTee(ctx, T, '');
+  if (G) drawGreen(ctx, G, '');
+  if (extra.gps) {
+    const p = view.llToScreen(extra.gps.ll), r = extra.gps.acc / view.metersPerPx();
+    ctx.beginPath(); ctx.arc(p[0], p[1], Math.max(r, 12), 0, Math.PI * 2); ctx.fillStyle = 'rgba(29,111,214,.18)'; ctx.fill();
+    ctx.beginPath(); ctx.arc(p[0], p[1], 7, 0, Math.PI * 2); ctx.fillStyle = '#1d6fd6'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#fff'; ctx.stroke();
+  }
+  if (extra.scale !== false) drawScaleBar(ctx, view);
+}
+
+/* =========================================================
+   画面切替
+   ========================================================= */
+let currentView = 'home';
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + id));
+  currentView = id;
+  if (id !== 'hole') stopGPS();
+  if (id === 'home') renderHome();
+  if (id === 'hole') { holeView.resize(); }
+  if (id === 'setup') { setupView.resize(); }
+  if (id === 'print') { /* built by openPrint */ }
+}
+window.addEventListener('resize', () => { holeView && holeView.resize(); setupView && setupView.resize(); });
+
+/* =========================================================
+   HOME
+   ========================================================= */
+function renderHome() {
+  document.getElementById('home-title').firstChild.textContent = COURSE.name;
+  document.getElementById('home-sub').textContent = COURSE.sub;
+  const n = data.holes.filter(h => h.tee && h.green).length;
+  document.getElementById('home-status').textContent = n === 18
+    ? '全18ホールの位置登録済み。ホールをタップして開きます。'
+    : `位置登録 ${n}/18 ホール。まず「ティー/グリーン登録」で各ホールのティーとグリーン中央を指定してください（未登録でも開けます）。`;
+  const list = document.getElementById('holelist'); list.innerHTML = '';
+  data.holes.forEach((h, i) => {
+    const el = document.createElement('div'); el.className = 'holerow';
+    const ys = data.showTees.map(k => `${data.teeLabels[k]} ${h.yards[k] ?? '-'}`).join(' / ');
+    const ok = h.tee && h.green;
+    el.innerHTML = `<div class="no">${holeLabel(h)}</div>
+      <div class="meta">Par ${h.par}　HDCP ${h.hdcp ?? '-'}<br>${ys}${ok ? `　<b>T→G ${yd(h.tee, h.green)}y</b>` : ''}${h.marks.length ? `　✕${h.marks.length}` : ''}${h.notes || h.plan ? ' 📝' : ''}</div>
+      <div class="st ${ok ? 'ok' : ''}">${ok ? '登録済' : '未登録'}</div>`;
+    el.onclick = () => openHole(i);
+    list.appendChild(el);
+  });
+}
+
+/* =========================================================
+   HOLE 画面
+   ========================================================= */
+let holeIdx = 0, tool = 'pan', pendingLine = null, measurePt = null, gps = null, gpsWatch = null;
+const holeCanvas = document.getElementById('hole-map');
+const holeView = new MapView(holeCanvas, {
+  overlay: (ctx, v) => {
+    const h = data.holes[holeIdx];
+    drawHoleOverlay(ctx, v, h, { pending: pendingLine, gps });
+    if (measurePt) {
+      const p = v.llToScreen(measurePt);
+      if (h.tee) drawLine(ctx, v.llToScreen(h.tee), p, 'rgba(255,255,255,.8)', [3, 5]);
+      if (h.green) drawLine(ctx, p, v.llToScreen(h.green), 'rgba(255,214,10,.9)', [3, 5]);
+      ctx.beginPath(); ctx.arc(p[0], p[1], 5, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+    }
+  },
+  onTap: (ll, p) => onHoleTap(ll, p)
+});
+function openHole(i) {
+  holeIdx = (i + data.holes.length) % data.holes.length;
+  pendingLine = null; measurePt = null; setTool('pan');
+  showView('hole');
+  closeMemo();
+  const h = data.holes[holeIdx];
+  holeView.fitHole(h);
+  renderHoleHeader();
+}
+function stepHole(d) { openHole(holeIdx + d); }
+function holeOrient() { holeView.fitHole(data.holes[holeIdx]); }
+function renderHoleHeader() {
+  const h = data.holes[holeIdx];
+  const ys = data.showTees.map(k => `${data.teeLabels[k]} ${h.yards[k] ?? '-'}y`).join('  ');
+  document.getElementById('hole-title').innerHTML =
+    `${holeName(h)}<span class="sub">Par ${h.par}　HDCP ${h.hdcp ?? '-'}　${ys}${h.tee && h.green ? `　T→G ${yd(h.tee, h.green)}y` : ''}</span>`;
+  const hint = document.getElementById('hole-hint');
+  if (!h.tee || !h.green) hint.textContent = 'このホールはティー/グリーン未登録です。一覧の「ティー/グリーン登録」で指定すると、ティーが下・グリーンが上の向きで表示されます。';
+  else hint.textContent = toolHint();
+  updateReadout();
+}
+function toolHint() {
+  return { pan: '', x: 'タップで ✕ を置く（バンカー・池・打ってはいけない所）', target: 'タップで狙い地点を置く（残り距離を表示）',
+    line: pendingLine ? '終点をタップ' : '始点をタップ → 終点をタップで線を引く', measure: 'タップした地点のティーから/グリーンまでの距離を表示',
+    erase: '消したい印をタップ' }[tool] || '';
+}
+function setTool(t) {
+  tool = t; pendingLine = null; if (t !== 'measure') measurePt = null;
+  document.querySelectorAll('#hole-tools button[data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
+  document.getElementById('hole-hint').textContent = (data.holes[holeIdx].tee && data.holes[holeIdx].green) ? toolHint() : document.getElementById('hole-hint').textContent;
+  holeView.invalidate(); updateReadout();
+}
+document.querySelectorAll('#hole-tools button[data-tool]').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
+function onHoleTap(ll, p) {
+  const h = data.holes[holeIdx];
+  if (tool === 'x') { h.marks.push({ t: 'x', p: ll }); }
+  else if (tool === 'target') { h.marks.push({ t: 'target', p: ll }); }
+  else if (tool === 'line') {
+    if (!pendingLine) { pendingLine = ll; document.getElementById('hole-hint').textContent = toolHint(); holeView.invalidate(); return; }
+    h.marks.push({ t: 'line', p: pendingLine, q: ll }); pendingLine = null; document.getElementById('hole-hint').textContent = toolHint();
+  }
+  else if (tool === 'measure') { measurePt = ll; holeView.invalidate(); updateReadout(); return; }
+  else if (tool === 'erase') {
+    let best = -1, bd = 26;
+    h.marks.forEach((m, i) => {
+      const pts = m.t === 'line' ? [holeView.llToScreen(m.p), holeView.llToScreen(m.q), (() => { const a = holeView.llToScreen(m.p), b = holeView.llToScreen(m.q); return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; })()] : [holeView.llToScreen(m.p)];
+      for (const q of pts) { const d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < bd) { bd = d; best = i; } }
+    });
+    if (best >= 0) h.marks.splice(best, 1);
+  }
+  else return;
+  save(); holeView.invalidate(); updateReadout();
+}
+function undoMark() { const h = data.holes[holeIdx]; if (pendingLine) { pendingLine = null; } else h.marks.pop(); save(); holeView.invalidate(); updateReadout(); }
+function updateReadout() {
+  const h = data.holes[holeIdx], out = [];
+  if (measurePt) {
+    if (h.tee) out.push(`ティーから ${yd(h.tee, measurePt)}y`);
+    if (h.green) out.push(`グリーン中央まで ${yd(measurePt, h.green)}y`);
+    if (!h.tee && !h.green) out.push('ティー/グリーン未登録');
+  }
+  if (gps) {
+    const g = [];
+    if (h.green) g.push(`現在地→グリーン中央 ${yd(gps.ll, h.green)}y`);
+    g.push(`GPS精度 ±${Math.round(gps.acc)}m`);
+    out.push(g.join('　'));
+  }
+  document.getElementById('hole-readout').innerHTML = out.join('<br>');
+}
+// メモ
+function openMemo() {
+  const h = data.holes[holeIdx];
+  document.getElementById('memo-title').textContent = holeName(h);
+  document.getElementById('memo-notes').value = h.notes || '';
+  document.getElementById('memo-plan').value = h.plan || '';
+  document.getElementById('memo-sheet').classList.add('open');
+}
+function closeMemo() { document.getElementById('memo-sheet').classList.remove('open'); }
+document.getElementById('memo-notes').addEventListener('input', e => { data.holes[holeIdx].notes = e.target.value; save(); });
+document.getElementById('memo-plan').addEventListener('input', e => { data.holes[holeIdx].plan = e.target.value; save(); });
+// GPS
+function toggleGPS() { gpsWatch == null ? startGPS() : stopGPS(); }
+function startGPS() {
+  if (!navigator.geolocation) { alert('この端末では位置情報が使えません'); return; }
+  gpsWatch = navigator.geolocation.watchPosition(pos => {
+    gps = { ll: [pos.coords.latitude, pos.coords.longitude], acc: pos.coords.accuracy || 0 };
+    document.getElementById('btn-gps').style.background = '#cfe3ff';
+    holeView.invalidate(); updateReadout();
+  }, err => { alert('位置情報を取得できません: ' + err.message + '\n（https で開いていること、位置情報の許可を確認）'); stopGPS(); },
+  { enableHighAccuracy: true, maximumAge: 2000, timeout: 15000 });
+  document.getElementById('btn-gps').style.background = '#e8f0ff';
+}
+function stopGPS() {
+  if (gpsWatch != null) navigator.geolocation.clearWatch(gpsWatch);
+  gpsWatch = null; gps = null;
+  const b = document.getElementById('btn-gps'); if (b) b.style.background = '';
+  if (holeView) { holeView.invalidate(); }
+  if (currentView === 'hole') updateReadout();
+}
+
+/* =========================================================
+   SETUP 画面（ティー/グリーン登録）
+   ========================================================= */
+let setupIdx = 0, setupStep = 'tee', setupHistory = [];
+const setupView = new MapView(document.getElementById('setup-map'), {
+  overlay: (ctx, v) => {
+    data.holes.forEach((h, i) => {
+      const T = h.tee && v.llToScreen(h.tee), G = h.green && v.llToScreen(h.green), cur = i === setupIdx;
+      if (T && G) drawLine(ctx, T, G, cur ? '#ffd60a' : 'rgba(255,255,255,.7)', [5, 6]);
+      if (T) drawTee(ctx, T, holeLabel(h));
+      if (G) drawGreen(ctx, G, cur ? holeLabel(h) : '');
+    });
+    drawScaleBar(ctx, v);
+  },
+  onTap: ll => {
+    const h = data.holes[setupIdx];
+    setupHistory.push({ idx: setupIdx, step: setupStep, tee: h.tee, green: h.green });
+    document.getElementById('setup-undo').disabled = false;
+    if (setupStep === 'tee') { h.tee = ll; setupStep = 'green'; }
+    else {
+      h.green = ll; setupStep = 'tee';
+      // 次の未登録ホールへ
+      const next = data.holes.findIndex((x, i) => i > setupIdx && !(x.tee && x.green));
+      if (next >= 0) setupIdx = next;
+    }
+    save(); renderSetup(); setupView.invalidate();
+  }
+});
+function openSetup() {
+  setupHistory = []; document.getElementById('setup-undo').disabled = true;
+  const first = data.holes.findIndex(h => !(h.tee && h.green));
+  setupIdx = first >= 0 ? first : 0; setupStep = 'tee';
+  showView('setup');
+  setupView.rot = 0; setupView.zoom = 15.6; setupView.center = project(...COURSE.center); setupView.invalidate();
+  renderSetup();
+}
+function renderSetup() {
+  const chips = document.getElementById('setup-chips'); chips.innerHTML = '';
+  data.holes.forEach((h, i) => {
+    const b = document.createElement('button');
+    b.textContent = holeLabel(h);
+    b.className = (h.tee && h.green ? 'done ' : '') + (i === setupIdx ? 'on' : '');
+    b.onclick = () => { setupIdx = i; setupStep = h.tee ? (h.green ? 'tee' : 'green') : 'tee'; renderSetup(); setupView.invalidate(); if (h.tee || h.green) setupZoomHole(); };
+    chips.appendChild(b);
+  });
+  const h = data.holes[setupIdx];
+  document.getElementById('setup-hint').textContent =
+    `${holeName(h)}：${setupStep === 'tee' ? '① ティーグラウンド（普段使うティー）をタップ' : '② グリーン中央をタップ'}` +
+    (h.tee && h.green ? '（登録済。タップで上書き）' : '');
+}
+function setupUndo() {
+  const s = setupHistory.pop(); if (!s) return;
+  const h = data.holes[s.idx]; h.tee = s.tee; h.green = s.green; setupIdx = s.idx; setupStep = s.step;
+  document.getElementById('setup-undo').disabled = setupHistory.length === 0;
+  save(); renderSetup(); setupView.invalidate();
+}
+function setupClearHole() {
+  const h = data.holes[setupIdx];
+  if (!h.tee && !h.green) return;
+  if (!confirm(`${holeName(h)} のティー/グリーン位置を削除しますか？`)) return;
+  h.tee = null; h.green = null; setupStep = 'tee'; save(); renderSetup(); setupView.invalidate();
+}
+function setupZoomCourse() { setupView.rot = 0; setupView.zoom = 15.6; setupView.center = project(...COURSE.center); setupView.invalidate(); }
+function setupZoomHole() {
+  const h = data.holes[setupIdx];
+  if (h.tee && h.green) setupView.fitPoints([h.tee, h.green], 0.2);
+  else if (h.tee || h.green) { setupView.center = project(...(h.tee || h.green)); setupView.zoom = 17.2; setupView.invalidate(); }
+}
+
+/* =========================================================
+   PRINT 画面
+   ========================================================= */
+let printViews = [];
+function openPrint() {
+  for (const v of printViews) v.destroy(); printViews = [];
+  const root = document.getElementById('print-pages'); root.innerHTML = '';
+  showView('print');
+  for (let i = 0; i < data.holes.length; i += 2) {
+    const page = document.createElement('div'); page.className = 'page';
+    for (const h of data.holes.slice(i, i + 2)) {
+      const ys = TEE_KEYS.filter(k => h.yards[k] != null).map(k => `${data.teeLabels[k]} ${h.yards[k]}y`).join('　');
+      const card = document.createElement('div'); card.className = 'pcard';
+      card.innerHTML = `<div class="pmap"><canvas></canvas><div class="attrib">出典：国土地理院（シームレス空中写真）</div></div>
+        <div><h2>${holeName(h)}</h2>
+        <div class="stat">Par ${h.par}　HDCP ${h.hdcp ?? '-'}<br>${ys}${h.tee && h.green ? `<br>T→G中央 ${yd(h.tee, h.green)}y` : ''}</div>
+        <div class="txt"><b>メモ</b>${esc(h.notes) || '　'}</div>
+        <div class="txt"><b>番手プラン</b>${esc(h.plan) || '　'}</div></div>`;
+      page.appendChild(card);
+      const v = new MapView(card.querySelector('canvas'), { interactive: false, overlay: (ctx, view) => drawHoleOverlay(ctx, view, h) });
+      v.fitHole(h, 0.8);
+      printViews.push(v);
+    }
+    root.appendChild(page);
+  }
+  requestAnimationFrame(() => printViews.forEach(v => { v.resize(); v.fitHole(data.holes[printViews.indexOf(v)], 0.8); }));
+}
+window.addEventListener('beforeprint', () => printViews.forEach(v => v.draw()));
+const esc = s => (s || '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+
+/* =========================================================
+   モーダル: コース情報編集 / データ
+   ========================================================= */
+function openModal(html) { document.getElementById('modal-box').innerHTML = html; document.getElementById('modal').classList.add('open'); }
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+function openCourseEdit() {
+  const rows = data.holes.map((h, i) => `<tr><td>${holeLabel(h)}</td>
+    <td><input type="number" inputmode="numeric" data-i="${i}" data-k="par" value="${h.par}"></td>
+    <td><input type="number" inputmode="numeric" data-i="${i}" data-k="hdcp" value="${h.hdcp ?? ''}"></td>
+    ${TEE_KEYS.map(k => `<td><input type="number" inputmode="numeric" data-i="${i}" data-k="${k}" value="${h.yards[k] ?? ''}"></td>`).join('')}</tr>`).join('');
+  openModal(`<h3>距離 / Par / HDCP 編集</h3>
+    <div class="small" style="margin:6px 0 10px">初期値はShot Naviのコース情報から転記。スコアカードと違えば書き換えてください。ティー名も変更できます（例 Blue / White）。</div>
+    <div class="row" style="margin-bottom:8px">${TEE_KEYS.map(k => `<label style="flex:1"><span class="small">ティー名</span><input data-tl="${k}" value="${data.teeLabels[k]}"></label>`).join('')}</div>
+    <div class="row" style="margin-bottom:8px"><span class="small">ホール画面に表示：</span>${TEE_KEYS.map(k => `<label><input type="checkbox" style="width:auto" data-st="${k}" ${data.showTees.includes(k) ? 'checked' : ''}> ${data.teeLabels[k]}</label>`).join('')}</div>
+    <div style="overflow:auto"><table class="edit"><tr><th></th><th>Par</th><th>HDCP</th>${TEE_KEYS.map(k => `<th>${data.teeLabels[k]}</th>`).join('')}</tr>${rows}</table></div>
+    <div class="row" style="margin-top:12px;justify-content:flex-end"><button onclick="closeModal()">キャンセル</button><button class="primary" onclick="saveCourseEdit()">保存</button></div>`);
+}
+function saveCourseEdit() {
+  const box = document.getElementById('modal-box');
+  box.querySelectorAll('input[data-i]').forEach(inp => {
+    const h = data.holes[+inp.dataset.i], k = inp.dataset.k, v = inp.value === '' ? null : +inp.value;
+    if (k === 'par') { if (v) h.par = v; } else if (k === 'hdcp') h.hdcp = v; else h.yards[k] = v;
+  });
+  box.querySelectorAll('input[data-tl]').forEach(inp => { data.teeLabels[inp.dataset.tl] = inp.value.trim() || inp.dataset.tl; });
+  data.showTees = [...box.querySelectorAll('input[data-st]')].filter(c => c.checked).map(c => c.dataset.st);
+  if (!data.showTees.length) data.showTees = ['back', 'reg'];
+  save(); closeModal(); renderHome();
+}
+function openDataModal() {
+  const json = JSON.stringify(data);
+  openModal(`<h3>バックアップ / 復元</h3>
+    <div class="small" style="margin:6px 0">データは端末のブラウザ内だけに保存されます。機種変更・ブラウザのデータ削除で消えるため、ラウンド後などに書き出して保管してください。</div>
+    <div class="row" style="margin:8px 0"><button class="primary" onclick="downloadJSON()">📄 ファイルとして保存</button><button onclick="copyJSON()">📋 コピー</button></div>
+    <label class="f">復元（保存したファイルを選ぶ、または内容を貼り付け）</label>
+    <input type="file" accept="application/json,.json" onchange="importFile(this.files[0])">
+    <textarea id="import-text" placeholder="ここにJSONを貼り付け" style="margin-top:6px;min-height:70px"></textarea>
+    <div class="row" style="margin-top:6px"><button onclick="importText()">貼り付け内容を読み込む</button></div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+    <h3>オフライン用の地図保存</h3>
+    <div class="small" style="margin:6px 0">登録済みホール周辺の空中写真を端末に保存します（電波の弱いコースで有効）。Wi-Fi環境で実行してください。</div>
+    <div class="row"><button onclick="prefetchTiles()" id="btn-prefetch">🗺 地図を保存する</button><span id="prefetch-status" class="small"></span></div>
+    <div class="progress" style="margin-top:6px"><div id="prefetch-bar"></div></div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+    <div class="row" style="justify-content:space-between"><button class="danger" onclick="resetAll()">全データを削除</button><button onclick="closeModal()">閉じる</button></div>`);
+}
+function stamp() { const d = new Date(); return d.toISOString().slice(0, 10); }
+function downloadJSON() {
+  const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `yardage-omurasaki-${stamp()}.json`;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+async function copyJSON() {
+  try { await navigator.clipboard.writeText(JSON.stringify(data)); alert('コピーしました。メモアプリ等に貼り付けて保管してください。'); }
+  catch (e) { const t = document.getElementById('import-text'); t.value = JSON.stringify(data); t.select(); alert('下の欄に表示しました。全選択してコピーしてください。'); }
+}
+function importFile(f) { if (!f) return; const r = new FileReader(); r.onload = () => applyImport(r.result); r.readAsText(f); }
+function importText() { applyImport(document.getElementById('import-text').value); }
+function applyImport(text) {
+  try {
+    const s = JSON.parse(text);
+    if (!s || !Array.isArray(s.holes)) throw new Error('形式が違います');
+    if (!confirm('現在のデータを読み込んだ内容で置き換えます。よろしいですか？')) return;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+    data = loadData(); closeModal(); renderHome(); alert('復元しました');
+  } catch (e) { alert('読み込めませんでした: ' + e.message); }
+}
+function resetAll() {
+  if (!confirm('位置・印・メモをすべて削除します。バックアップは取りましたか？')) return;
+  if (!confirm('本当に削除しますか？')) return;
+  localStorage.removeItem(STORAGE_KEY); data = loadData(); closeModal(); renderHome();
+}
+// オフライン用タイル先読み
+async function prefetchTiles() {
+  const st = document.getElementById('prefetch-status'), bar = document.getElementById('prefetch-bar'), btn = document.getElementById('btn-prefetch');
+  if (!('caches' in window)) { st.textContent = 'この環境では保存できません（https が必要）'; return; }
+  const holes = data.holes.filter(h => h.tee && h.green);
+  if (!holes.length) { st.textContent = '先にティー/グリーンを登録してください'; return; }
+  const urls = new Set();
+  const padDeg = 0.0018; // 約150-200m
+  for (const h of holes) for (const z of [15, 16, 17, 18]) {
+    const n = 2 ** z;
+    const lats = [h.tee[0], h.green[0]], lngs = [h.tee[1], h.green[1]];
+    const a = project(Math.max(...lats) + padDeg, Math.min(...lngs) - padDeg), b = project(Math.min(...lats) - padDeg, Math.max(...lngs) + padDeg);
+    const x0 = Math.floor(a[0] / 256 * n), x1 = Math.floor(b[0] / 256 * n), y0 = Math.floor(a[1] / 256 * n), y1 = Math.floor(b[1] / 256 * n);
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) urls.add(tileUrl(z, x, y));
+  }
+  // コース全体（登録画面用）
+  for (const z of [14, 15, 16]) { const n = 2 ** z, c = project(...COURSE.center); const cx = Math.floor(c[0] / 256 * n), cy = Math.floor(c[1] / 256 * n);
+    for (let x = cx - 2; x <= cx + 2; x++) for (let y = cy - 2; y <= cy + 2; y++) urls.add(tileUrl(z, x, y)); }
+  const list = [...urls]; let done = 0, fail = 0; btn.disabled = true;
+  const cache = await caches.open(TILE_CACHE);
+  const worker = async () => { while (list.length) { const u = list.shift(); try { if (!(await cache.match(u))) { const r = await fetch(u, { mode: 'no-cors' }); await cache.put(u, r); } } catch (e) { fail++; } done++; bar.style.width = (100 * done / urls.size).toFixed(0) + '%'; st.textContent = `${done}/${urls.size}`; } };
+  await Promise.all([1, 2, 3, 4].map(worker));
+  st.textContent = `完了 ${done - fail}/${urls.size} 枚保存${fail ? `（失敗 ${fail}）` : ''}`; btn.disabled = false;
+}
+
+/* =========================================================
+   起動
+   ========================================================= */
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').catch(e => console.warn('sw', e));
+}
+renderHome(); showView('home');
+</script>
+</body>
+</html>
