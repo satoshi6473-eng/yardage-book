@@ -33,3 +33,4 @@
 ## 印刷用PDF（アプリとは別）
 `print/yardage-book-omurasaki.pdf` … ヤーデージブック（表紙スコア表 + 1ページ2ホール、アコーディア公式レイアウト図入り。図は個人利用目的）。
 再生成: `node print/make-pdf.js [画像フォルダ]`（画像フォルダに `西1.png` のように置くとレイアウト欄に差し込み）。
+`print/pocket-omurasaki.pdf` … ポケット版（A4片面5枚を四つ折り→重ねて左端をホチキス。1面=A6・1ホール）。再生成: `node print/make-pocket.js print/layouts`
