@@ -1,0 +1,104 @@
+// ヤーデージブック風PDF生成: node print/make-pdf.js [画像フォルダ]
+// 画像フォルダに 西1.png / 中3.jpg のような名前で置くと各ホールに差し込む。
+const fs = require('fs'), path = require('path');
+const { chromium } = require('playwright');
+const HOLES = [
+  ['西',1,5,560,537,455],['西',2,4,356,333,264],['西',3,4,443,420,375],['西',4,3,164,144,110],['西',5,4,343,324,210],
+  ['西',6,4,447,420,354],['西',7,4,362,338,282],['西',8,3,186,164,114],['西',9,5,518,497,433],
+  ['中',1,5,516,496,439],['中',2,4,379,351,286],['中',3,4,445,425,265],['中',4,4,360,336,281],['中',5,3,169,144,110],
+  ['中',6,4,406,381,309],['中',7,3,207,181,123],['中',8,4,358,330,276],['中',9,5,545,507,447],
+];
+const imgDir = process.argv[2] || '';
+const FONT_DIR = process.env.FONT_DIR || '';
+const fontFace = (w) => { const f = path.join(FONT_DIR, `noto-sans-jp-japanese-${w}-normal.woff2`); return fs.existsSync(f) ? `@font-face{font-family:"NotoJP";font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(f).toString('base64')}) format("woff2")}` : ''; };
+const findImg = (c, n) => {
+  if (!imgDir) return null;
+  for (const ext of ['png','jpg','jpeg','webp']) for (const name of [`${c}${n}`, `${c}0${n}`]) {
+    const f = path.join(imgDir, `${name}.${ext}`); if (fs.existsSync(f)) return 'data:image/' + (ext==='jpg'?'jpeg':ext) + ';base64,' + fs.readFileSync(f).toString('base64');
+  }
+  return null;
+};
+const sum = (k) => HOLES.reduce((a, h) => a + h[k], 0);
+const scoreRows = (rows) => rows.map(h => `<tr><td class="hn">${h[0]}${h[1]}</td><td>${h[2]}</td><td>${h[3]}</td><td>${h[4]}</td><td>${h[5]}</td><td></td><td></td><td></td><td></td><td></td></tr>`).join('');
+const tot = (rows, label) => `<tr class="tot"><td>${label}</td><td>${rows.reduce((a,h)=>a+h[2],0)}</td><td>${rows.reduce((a,h)=>a+h[3],0)}</td><td>${rows.reduce((a,h)=>a+h[4],0)}</td><td>${rows.reduce((a,h)=>a+h[5],0)}</td><td></td><td></td><td></td><td></td><td></td></tr>`;
+const W = HOLES.slice(0, 9), M = HOLES.slice(9);
+
+function remainTable(reg) {
+  const ds = [180, 200, 220, 240, 260];
+  return `<table class="rem"><tr><th>ティーから</th>${ds.map(d => `<th>${d}y</th>`).join('')}</tr><tr><th>残り(Reg)</th>${ds.map(d => `<td>${reg - d > 0 ? reg - d : '-'}</td>`).join('')}</tr></table>`;
+}
+function ticks(len) { // グリーンからの距離目盛（上がグリーン）
+  const out = []; for (let d = 50; d < len - 20; d += 50) { const pct = (d / len) * 100; out.push(`<div class="tick" style="top:${pct}%"><span>${d}</span></div>`); } return out.join('');
+}
+function card(h) {
+  const [c, n, par, back, reg, ladies] = h; const img = findImg(c, n);
+  return `<div class="card">
+    <div class="head"><div class="title">${c}コース <b>${n}</b>番</div>
+      <div class="stats"><span>PAR <b>${par}</b></span><span>Back <b>${back}</b>y</span><span>Reg <b>${reg}</b>y</span><span>Ladies <b>${ladies}</b>y</span><span>HDCP <b class="blank">　　</b></span></div></div>
+    <div class="body">
+      <div class="layout">${img ? `<img src="${img}">` : `<div class="guide"><div class="gtop">G</div><div class="gline"></div>${ticks(reg)}<div class="gbot">T</div><div class="note">レイアウト（手描き / 写真貼付）　目盛はグリーンからの距離(y)</div></div>`}</div>
+      <div class="side">
+        ${remainTable(reg)}
+        <div class="box"><b>ハザード・注意点</b><div class="lines l4"></div></div>
+        <div class="box"><b>番手プラン</b><div class="lines l3"></div></div>
+        <div class="box"><b>結果・次回への申し送り</b><div class="lines l4"></div></div>
+        <div class="score">スコア <span></span> パット <span></span> FW <span>○ ×</span> GIR <span>○ ×</span></div>
+      </div></div></div>`;
+}
+const pages = [];
+for (let i = 0; i < HOLES.length; i += 2) pages.push(`<section class="page">${card(HOLES[i])}${card(HOLES[i + 1])}</section>`);
+const html = `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><style>
+${fontFace(400)}${fontFace(700)}
+@page{size:A4 portrait;margin:9mm}
+body{margin:0;font-family:"NotoJP","Noto Sans CJK JP","Noto Sans JP","Hiragino Sans",system-ui,sans-serif;color:#111;font-size:10pt}
+.page{break-after:page;page-break-after:always;height:278mm;display:flex;flex-direction:column;gap:5mm}
+.page:last-child{break-after:auto;page-break-after:auto}
+h1{font-size:18pt;margin:0 0 2mm}
+.sub{color:#555;font-size:9pt;margin-bottom:4mm}
+table.sc{border-collapse:collapse;width:100%;font-size:9.5pt;margin-bottom:5mm}
+table.sc th,table.sc td{border:1px solid #888;padding:1.6mm 1mm;text-align:center;height:5.5mm}
+table.sc th{background:#e8efe9}
+table.sc td.hn{font-weight:700;background:#f4f6f3}
+table.sc tr.tot td{font-weight:700;background:#f4f6f3}
+.card{flex:1;border:1.2px solid #333;border-radius:3mm;padding:3mm 4mm;display:flex;flex-direction:column;min-height:0}
+.head{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.2px solid #333;padding-bottom:1.5mm;margin-bottom:2.5mm}
+.title{font-size:15pt}.title b{font-size:22pt}
+.stats span{margin-left:4mm;font-size:10.5pt}.stats b{font-size:12.5pt}.blank{border-bottom:1px solid #333}
+.body{flex:1;display:grid;grid-template-columns:78mm 1fr;gap:4mm;min-height:0}
+.layout{border:1px solid #999;position:relative;background:#fafcf9;overflow:hidden}
+.layout img{width:100%;height:100%;object-fit:contain;display:block}
+.guide{position:absolute;inset:0}
+.gline{position:absolute;left:50%;top:8mm;bottom:8mm;border-left:1px dashed #9ab}
+.gtop,.gbot{position:absolute;left:50%;transform:translateX(-50%);width:6mm;height:6mm;border-radius:50%;border:1.2px solid #333;background:#fff;text-align:center;line-height:6mm;font-size:8pt;font-weight:700}
+.gtop{top:2mm}.gbot{bottom:2mm}
+.tick{position:absolute;left:50%;width:4mm;border-top:1px solid #9ab;transform:translateX(-50%)}
+.tick span{position:absolute;left:5mm;top:-2.2mm;font-size:7pt;color:#678}
+.note{position:absolute;bottom:1mm;left:0;right:0;text-align:center;font-size:6.5pt;color:#889}
+.side{display:flex;flex-direction:column;gap:2mm;min-height:0}
+table.rem{border-collapse:collapse;width:100%;font-size:8.5pt}
+table.rem th,table.rem td{border:1px solid #aaa;padding:0.8mm;text-align:center}
+table.rem th{background:#eef2ee;font-weight:600}
+.box{flex:1;display:flex;flex-direction:column}.box b{font-size:8.5pt;color:#444}
+.lines{flex:1;background:repeating-linear-gradient(to bottom,transparent 0,transparent 6.4mm,#bbb 6.4mm,#bbb calc(6.4mm + 1px));min-height:14mm}
+.l3{min-height:20mm}.l4{min-height:27mm}
+.score{border-top:1px solid #333;padding-top:1.5mm;font-size:9pt}.score span{display:inline-block;min-width:12mm;border-bottom:1px solid #333;margin:0 3mm 0 1mm;text-align:center}
+.foot{font-size:7.5pt;color:#666;margin-top:auto}
+</style></head><body>
+<section class="page">
+<h1>おおむらさきゴルフ倶楽部　西・中コース　ヤーデージブック</h1>
+<div class="sub">日付：　　　　/　　　/　　　　　同伴：　　　　　　　　　　　　　天候・風：　　　　　　　　　　　　スタート：　　　　　</div>
+<table class="sc"><tr><th>H</th><th>PAR</th><th>Back</th><th>Reg</th><th>Ladies</th><th>HDCP</th><th>Tee番手</th><th>Score</th><th>Putt</th><th>メモ</th></tr>${scoreRows(W)}${tot(W,'西 計')}</table>
+<table class="sc"><tr><th>H</th><th>PAR</th><th>Back</th><th>Reg</th><th>Ladies</th><th>HDCP</th><th>Tee番手</th><th>Score</th><th>Putt</th><th>メモ</th></tr>${scoreRows(M)}${tot(M,'中 計')}<tr class="tot"><td>合計</td><td>${sum(2)}</td><td>${sum(3)}</td><td>${sum(4)}</td><td>${sum(5)}</td><td></td><td></td><td></td><td></td><td></td></tr></table>
+<div><b>使い方</b>：各ホールのページに、レイアウト欄へ手描き（またはゴルフ場サイトのレイアウト画像を印刷して貼付）。目盛はグリーン中央からの距離。右の「残り」表はRegティーからのティーショット飛距離別の残り距離。</div>
+<div class="foot">距離データ出典：Shot Navi ゴルフ場ガイド（2023年3月更新）。実際のスコアカードと異なる場合はそちらを優先。</div>
+</section>
+${pages.join('\n')}
+</body></html>`;
+const out = path.join(__dirname, 'yardage-book-omurasaki.html');
+fs.writeFileSync(out, html);
+(async () => {
+  const b = await chromium.launch(); const p = await b.newPage();
+  await p.goto('file://' + out); await p.emulateMedia({ media: 'print' });
+  await p.pdf({ path: path.join(__dirname, 'yardage-book-omurasaki.pdf'), format: 'A4', printBackground: true, preferCSSPageSize: true });
+  await b.close(); console.log('ok');
+})();
