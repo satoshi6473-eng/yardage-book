@@ -31,5 +31,5 @@
 背景地図: [地理院タイル（シームレス空中写真）](https://maps.gsi.go.jp/development/ichiran.html) 出典：国土地理院
 
 ## 印刷用PDF（アプリとは別）
-`print/yardage-book-omurasaki.pdf` … 手書き用ヤーデージブック（表紙スコア表 + 1ページ2ホール）。
+`print/yardage-book-omurasaki.pdf` … ヤーデージブック（表紙スコア表 + 1ページ2ホール、アコーディア公式レイアウト図入り。図は個人利用目的）。
 再生成: `node print/make-pdf.js [画像フォルダ]`（画像フォルダに `西1.png` のように置くとレイアウト欄に差し込み）。

@@ -211,23 +211,32 @@ const TILE_CACHE = 'gsi-tiles-v1';
 const TILE_MAX_Z = 18;
 const tileUrl = (z, x, y) => `https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/${z}/${x}/${y}.jpg`;
 const COURSE = { name: 'おおむらさきゴルフ倶楽部', sub: '西コース・中コース', center: [36.067237, 139.336315] };
-// 出典: Shot Navi ゴルフ場ガイド (2023年3月更新) / 転記後に「距離/Par/HDCP編集」で修正可
+// 出典: アコーディア・ゴルフ公式サイト コースレイアウト (2026-09-12転記) / 「距離/Par/HDCP編集」で修正可
+// [コース, No, Par, HDCP, Aグリーン{blue,white,green,red}, Bグリーン{...}]
 const SEED = [
-  ['西',1,5,560,537,455],['西',2,4,356,333,264],['西',3,4,443,420,375],['西',4,3,164,144,110],['西',5,4,343,324,210],
-  ['西',6,4,447,420,354],['西',7,4,362,338,282],['西',8,3,186,164,114],['西',9,5,518,497,433],
-  ['中',1,5,516,496,439],['中',2,4,379,351,286],['中',3,4,445,425,265],['中',4,4,360,336,281],['中',5,3,169,144,110],
-  ['中',6,4,406,381,309],['中',7,3,207,181,123],['中',8,4,358,330,276],['中',9,5,545,507,447],
+  ['西',1,5,5,[560,537,514,455],[536,513,490,431]],['西',2,4,7,[356,333,311,264],[331,308,286,237]],
+  ['西',3,4,1,[443,420,399,375],[425,402,381,354]],['西',4,3,4,[169,149,120,115],[164,144,115,110]],
+  ['西',5,4,8,[343,324,294,210],[315,296,263,179]],['西',6,4,2,[447,420,393,354],[399,372,345,306]],
+  ['西',7,4,6,[362,338,313,282],[338,314,284,260]],['西',8,3,3,[186,164,142,114],[196,174,152,126]],
+  ['西',9,5,9,[518,497,471,433],[498,477,451,413]],
+  ['中',1,5,8,[516,496,474,439],[496,476,422,387]],['中',2,4,5,[379,351,325,286],[368,340,300,273]],
+  ['中',3,4,1,[445,425,401,265],[359,343,329,193]],['中',4,4,7,[360,336,310,281],[336,312,286,258]],
+  ['中',5,3,3,[169,144,121,115],[154,129,106,100]],['中',6,4,4,[406,381,356,309],[379,354,282,235]],
+  ['中',7,3,2,[207,181,155,123],[160,146,132,96]],['中',8,4,6,[358,330,303,276],[348,320,293,263]],
+  ['中',9,5,9,[532,507,482,447],[478,453,428,393]],
 ];
-const TEE_KEYS = ['back', 'reg', 'ladies'];
+const TEE_KEYS = ['blue', 'white', 'green', 'red'];
 
 function defaultData() {
   return {
     version: 1,
-    teeLabels: { back: 'Back', reg: 'Reg', ladies: 'Ladies' },
-    showTees: ['back', 'reg'],
-    holes: SEED.map(([c, n, par, back, reg, ladies]) => ({
-      id: c + n, course: c, no: n, par, hdcp: null,
-      yards: { back, reg, ladies }, tee: null, green: null, notes: '', plan: '', marks: []
+    teeLabels: { blue: 'Blue', white: 'White', green: 'Green', red: 'Red' },
+    showTees: ['blue', 'white'],
+    holes: SEED.map(([c, n, par, hdcp, A, B]) => ({
+      id: c + n, course: c, no: n, par, hdcp,
+      yards: { blue: A[0], white: A[1], green: A[2], red: A[3] },
+      yardsB: { blue: B[0], white: B[1], green: B[2], red: B[3] },
+      tee: null, green: null, notes: '', plan: '', marks: []
     }))
   };
 }
@@ -238,11 +247,18 @@ function loadData() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const s = JSON.parse(raw);
-      if (s.teeLabels) Object.assign(d.teeLabels, s.teeLabels);
-      if (Array.isArray(s.showTees)) d.showTees = s.showTees;
+      if (s.teeLabels) for (const k of TEE_KEYS) if (s.teeLabels[k]) d.teeLabels[k] = s.teeLabels[k];
+      if (Array.isArray(s.showTees)) { const st = s.showTees.filter(k => TEE_KEYS.includes(k)); if (st.length) d.showTees = st; }
       if (Array.isArray(s.holes)) for (const h of d.holes) {
         const sh = s.holes.find(x => x.id === h.id);
-        if (sh) { Object.assign(h, sh); h.yards = Object.assign({}, h.yards, sh.yards || {}); h.marks = sh.marks || []; }
+        if (!sh) continue;
+        const legacy = sh.yards && !TEE_KEYS.some(k => k in sh.yards);   // 旧形式(back/reg/ladies)は数値を引き継がない
+        for (const k of ['tee', 'green', 'notes', 'plan']) if (sh[k] != null) h[k] = sh[k];
+        h.marks = sh.marks || [];
+        if (!legacy) {
+          if (sh.par) h.par = sh.par; if (sh.hdcp != null) h.hdcp = sh.hdcp;
+          h.yards = Object.assign({}, h.yards, sh.yards || {}); h.yardsB = Object.assign({}, h.yardsB, sh.yardsB || {});
+        }
       }
     }
   } catch (e) { console.warn('load failed', e); }
@@ -576,7 +592,7 @@ function renderHome() {
   const list = document.getElementById('holelist'); list.innerHTML = '';
   data.holes.forEach((h, i) => {
     const el = document.createElement('div'); el.className = 'holerow';
-    const ys = data.showTees.map(k => `${data.teeLabels[k]} ${h.yards[k] ?? '-'}`).join(' / ');
+    const ys = 'A ' + data.showTees.map(k => `${data.teeLabels[k]} ${h.yards[k] ?? '-'}`).join(' / ') + (h.yardsB ? '　B ' + data.showTees.map(k => h.yardsB[k] ?? '-').join(' / ') : '');
     const ok = h.tee && h.green;
     el.innerHTML = `<div class="no">${holeLabel(h)}</div>
       <div class="meta">Par ${h.par}　HDCP ${h.hdcp ?? '-'}<br>${ys}${ok ? `　<b>T→G ${yd(h.tee, h.green)}y</b>` : ''}${h.marks.length ? `　✕${h.marks.length}` : ''}${h.notes || h.plan ? ' 📝' : ''}</div>
@@ -617,9 +633,10 @@ function stepHole(d) { openHole(holeIdx + d); }
 function holeOrient() { holeView.fitHole(data.holes[holeIdx]); }
 function renderHoleHeader() {
   const h = data.holes[holeIdx];
-  const ys = data.showTees.map(k => `${data.teeLabels[k]} ${h.yards[k] ?? '-'}y`).join('  ');
+  const ys = data.showTees.map(k => `${data.teeLabels[k]} ${h.yards[k] ?? '-'}`).join('/');
+  const yb = h.yardsB ? data.showTees.map(k => h.yardsB[k] ?? '-').join('/') : '';
   document.getElementById('hole-title').innerHTML =
-    `${holeName(h)}<span class="sub">Par ${h.par}　HDCP ${h.hdcp ?? '-'}　${ys}${h.tee && h.green ? `　T→G ${yd(h.tee, h.green)}y` : ''}</span>`;
+    `${holeName(h)}<span class="sub">Par ${h.par}　HDCP ${h.hdcp ?? '-'}　A ${ys}${yb ? `　B ${yb}` : ''}${h.tee && h.green ? `　T→G ${yd(h.tee, h.green)}y` : ''}</span>`;
   const hint = document.getElementById('hole-hint');
   if (!h.tee || !h.green) hint.textContent = 'このホールはティー/グリーン未登録です。一覧の「ティー/グリーン登録」で指定すると、ティーが下・グリーンが上の向きで表示されます。';
   else hint.textContent = toolHint();
@@ -784,7 +801,7 @@ function openPrint() {
   for (let i = 0; i < data.holes.length; i += 2) {
     const page = document.createElement('div'); page.className = 'page';
     for (const h of data.holes.slice(i, i + 2)) {
-      const ys = TEE_KEYS.filter(k => h.yards[k] != null).map(k => `${data.teeLabels[k]} ${h.yards[k]}y`).join('　');
+      const ys = 'A: ' + TEE_KEYS.filter(k => h.yards[k] != null).map(k => `${data.teeLabels[k]} ${h.yards[k]}`).join(' / ') + (h.yardsB ? '<br>B: ' + TEE_KEYS.map(k => `${data.teeLabels[k]} ${h.yardsB[k] ?? '-'}`).join(' / ') : '');
       const card = document.createElement('div'); card.className = 'pcard';
       card.innerHTML = `<div class="pmap"><canvas></canvas><div class="attrib">出典：国土地理院（シームレス空中写真）</div></div>
         <div><h2>${holeName(h)}</h2>
@@ -812,23 +829,24 @@ function openCourseEdit() {
   const rows = data.holes.map((h, i) => `<tr><td>${holeLabel(h)}</td>
     <td><input type="number" inputmode="numeric" data-i="${i}" data-k="par" value="${h.par}"></td>
     <td><input type="number" inputmode="numeric" data-i="${i}" data-k="hdcp" value="${h.hdcp ?? ''}"></td>
-    ${TEE_KEYS.map(k => `<td><input type="number" inputmode="numeric" data-i="${i}" data-k="${k}" value="${h.yards[k] ?? ''}"></td>`).join('')}</tr>`).join('');
+    ${TEE_KEYS.map(k => `<td><input type="number" inputmode="numeric" data-i="${i}" data-k="${k}" value="${h.yards[k] ?? ''}"></td>`).join('')}
+    ${TEE_KEYS.map(k => `<td><input type="number" inputmode="numeric" data-i="${i}" data-k="B:${k}" value="${(h.yardsB || {})[k] ?? ''}"></td>`).join('')}</tr>`).join('');
   openModal(`<h3>距離 / Par / HDCP 編集</h3>
-    <div class="small" style="margin:6px 0 10px">初期値はShot Naviのコース情報から転記。スコアカードと違えば書き換えてください。ティー名も変更できます（例 Blue / White）。</div>
+    <div class="small" style="margin:6px 0 10px">初期値はアコーディア公式サイトのコースレイアウト表から転記。スコアカードと違えば書き換えてください。</div>
     <div class="row" style="margin-bottom:8px">${TEE_KEYS.map(k => `<label style="flex:1"><span class="small">ティー名</span><input data-tl="${k}" value="${data.teeLabels[k]}"></label>`).join('')}</div>
     <div class="row" style="margin-bottom:8px"><span class="small">ホール画面に表示：</span>${TEE_KEYS.map(k => `<label><input type="checkbox" style="width:auto" data-st="${k}" ${data.showTees.includes(k) ? 'checked' : ''}> ${data.teeLabels[k]}</label>`).join('')}</div>
-    <div style="overflow:auto"><table class="edit"><tr><th></th><th>Par</th><th>HDCP</th>${TEE_KEYS.map(k => `<th>${data.teeLabels[k]}</th>`).join('')}</tr>${rows}</table></div>
+    <div style="overflow:auto"><table class="edit"><tr><th></th><th></th><th></th><th colspan="4">Aグリーン</th><th colspan="4">Bグリーン</th></tr><tr><th></th><th>Par</th><th>HDCP</th>${TEE_KEYS.map(k => `<th>${data.teeLabels[k]}</th>`).join('')}${TEE_KEYS.map(k => `<th>${data.teeLabels[k]}</th>`).join('')}</tr>${rows}</table></div>
     <div class="row" style="margin-top:12px;justify-content:flex-end"><button onclick="closeModal()">キャンセル</button><button class="primary" onclick="saveCourseEdit()">保存</button></div>`);
 }
 function saveCourseEdit() {
   const box = document.getElementById('modal-box');
   box.querySelectorAll('input[data-i]').forEach(inp => {
     const h = data.holes[+inp.dataset.i], k = inp.dataset.k, v = inp.value === '' ? null : +inp.value;
-    if (k === 'par') { if (v) h.par = v; } else if (k === 'hdcp') h.hdcp = v; else h.yards[k] = v;
+    if (k === 'par') { if (v) h.par = v; } else if (k === 'hdcp') h.hdcp = v; else if (k.startsWith('B:')) { h.yardsB = h.yardsB || {}; h.yardsB[k.slice(2)] = v; } else h.yards[k] = v;
   });
   box.querySelectorAll('input[data-tl]').forEach(inp => { data.teeLabels[inp.dataset.tl] = inp.value.trim() || inp.dataset.tl; });
   data.showTees = [...box.querySelectorAll('input[data-st]')].filter(c => c.checked).map(c => c.dataset.st);
-  if (!data.showTees.length) data.showTees = ['back', 'reg'];
+  if (!data.showTees.length) data.showTees = ['blue', 'white'];
   save(); closeModal(); renderHome();
 }
 function openDataModal() {
