@@ -1,5 +1,34 @@
 {
- "counts": null,
+ "counts": [
+  {
+   "nodes": "0",
+   "ways": "2549",
+   "relations": "0",
+   "areas": "0",
+   "total": "2549",
+   "_query": "way[\"leisure\"=\"golf_course\"]"
+  },
+  {
+   "_query": "relation[\"leisure\"=\"golf_course\"]",
+   "error": "failed"
+  },
+  {
+   "_query": "way[\"golf\"=\"hole\"]",
+   "error": "failed"
+  },
+  {
+   "_query": "way[\"golf\"=\"tee\"]",
+   "error": "failed"
+  },
+  {
+   "_query": "way[\"golf\"=\"green\"]",
+   "error": "failed"
+  },
+  {
+   "_query": "way[\"golf\"=\"fairway\"]",
+   "error": "failed"
+  }
+ ],
  "courses_with_holes": 150,
  "holes_with_ref": 1937,
  "hole_ways": 2430,
