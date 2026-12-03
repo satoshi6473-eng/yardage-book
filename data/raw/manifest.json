@@ -1,0 +1,80 @@
+{
+ "center": [
+  36.067237,
+  139.336315
+ ],
+ "steps": {
+  "osm": {
+   "endpoint": "https://overpass-api.de/api/interpreter",
+   "elements": 472,
+   "types": {
+    "node": 1,
+    "way": 469,
+    "relation": 2
+   },
+   "tag_counts": {
+    "golf=cartpath": 4,
+    "natural=water": 63,
+    "leisure=golf_course": 3,
+    "golf=green": 94,
+    "leisure=fishing": 1,
+    "landuse=grass": 2,
+    "golf=bunker": 229,
+    "natural=sand": 229,
+    "golf=fairway": 51,
+    "golf=tee": 24,
+    "golf=driving_range": 1
+   },
+   "note": "1st run failed on both endpoints (overpass-api.de: curl 35 Connection reset by peer via proxy; kumi: curl 28 timeout / HTTP 200 HTML \"open64: No such file or directory /opt/osm/db//osm3s_osm_base\"); succeeded on rerun with retry loop, manifest patched manually after interrupted rerun"
+  },
+  "gsi_seamlessphoto": {
+   "zooms": [
+    16,
+    17,
+    18
+   ],
+   "ok": 1258,
+   "missing": 0
+  },
+  "gsi_dem5a_png": {
+   "zooms": [
+    15
+   ],
+   "ok": 20,
+   "missing": 0
+  },
+  "gsi_dem_png": {
+   "zooms": [
+    14
+   ],
+   "ok": 6,
+   "missing": 0
+  },
+  "gsi_std": {
+   "zooms": [
+    16
+   ],
+   "ok": 72,
+   "missing": 0
+  },
+  "accordia_layout_images_found": 43,
+  "accordia_layout_images_saved": 43,
+  "accordia_pages": {
+   "top": 5218426,
+   "layout": 456885,
+   "detail": 166764
+  }
+ },
+ "bbox": [
+  36.051020783783784,
+  139.31625353614984,
+  36.08345321621621,
+  139.35637646385018
+ ],
+ "course_bbox_osm": [
+  36.0575324,
+  139.3266714,
+  36.0749598,
+  139.3453061
+ ]
+}
