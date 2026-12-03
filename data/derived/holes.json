@@ -1,0 +1,645 @@
+[
+ {
+  "id": "東1",
+  "course": "東",
+  "no": 1,
+  "par": 5,
+  "hdcp": 6,
+  "yardsA": [
+   477,
+   477,
+   446,
+   390
+  ],
+  "yardsB": [
+   452,
+   452,
+   421,
+   364
+  ],
+  "tee": [
+   36.065273881078895,
+   139.33145428940097
+  ],
+  "green": [
+   36.068401116666664,
+   139.33440860833332
+  ],
+  "tee_source": "estimated_from_length",
+  "green_source": "osm",
+  "osm_green_ids": [
+   1152773470,
+   1152773467
+  ],
+  "osm_fairway_ids": [
+   1165511169
+  ],
+  "confidence": null
+ },
+ {
+  "id": "東2",
+  "course": "東",
+  "no": 2,
+  "par": 3,
+  "hdcp": 4,
+  "yardsA": [
+   189,
+   171,
+   151,
+   141
+  ],
+  "yardsB": [
+   178,
+   160,
+   140,
+   137
+  ],
+  "tee": [
+   36.0679607183022,
+   139.33482758667594
+  ],
+  "green": [
+   36.06672486666667,
+   139.33600332916666
+  ],
+  "tee_source": "estimated_from_length",
+  "green_source": "osm",
+  "osm_green_ids": [
+   1152773428
+  ],
+  "osm_fairway_ids": [],
+  "confidence": null
+ },
+ {
+  "id": "東3",
+  "course": "東",
+  "no": 3,
+  "par": 4,
+  "hdcp": 5,
+  "yardsA": [
+   381,
+   353,
+   326,
+   293
+  ],
+  "yardsB": [
+   355,
+   327,
+   300,
+   265
+  ],
+  "tee": [
+   36.06573475721841,
+   139.33478927438026
+  ],
+  "green": [
+   36.062837102083336,
+   139.33326903541666
+  ],
+  "tee_source": "estimated_from_length",
+  "green_source": "osm",
+  "osm_green_ids": [
+   1148792980,
+   1148792996
+  ],
+  "osm_fairway_ids": [
+   1165511170
+  ],
+  "confidence": null
+ },
+ {
+  "id": "東4",
+  "course": "東",
+  "no": 4,
+  "par": 5,
+  "hdcp": 1,
+  "yardsA": [
+   565,
+   540,
+   515,
+   471
+  ],
+  "yardsB": [
+   526,
+   501,
+   457,
+   432
+  ],
+  "tee": [
+   36.06289352963754,
+   139.33395461573522
+  ],
+  "green": [
+   36.066821581214285,
+   139.3370635204286
+  ],
+  "tee_source": "estimated_from_length",
+  "green_source": "osm",
+  "osm_green_ids": [
+   1152773423,
+   1152773422
+  ],
+  "osm_fairway_ids": [
+   1165511156,
+   1165511181
+  ],
+  "confidence": null
+ },
+ {
+  "id": "東5",
+  "course": "東",
+  "no": 5,
+  "par": 4,
+  "hdcp": 8,
+  "yardsA": [
+   372,
+   347,
+   324,
+   284
+  ],
+  "yardsB": [
+   343,
+   322,
+   318,
+   254
+  ],
+  "tee": [
+   36.06657699081043,
+   139.33839914059547
+  ],
+  "green": [
+   36.064188795,
+   139.340781915
+  ],
+  "tee_source": "estimated_from_length",
+  "green_source": "osm",
+  "osm_green_ids": [
+   1153062516
+  ],
+  "osm_fairway_ids": [
+   1165511155
+  ],
+  "confidence": null
+ },
+ {
+  "id": "東6",
+  "course": "東",
+  "no": 6,
+  "par": 4,
+  "hdcp": 3,
+  "yardsA": [
+   378,
+   356,
+   330,
+   289
+  ],
+  "yardsB": [
+   361,
+   339,
+   271,
+   238
+  ],
+  "tee": [
+   36.06429253846579,
+   139.34083926796436
+  ],
+  "green": [
+   36.061441848,
+   139.339263308
+  ],
+  "tee_source": "estimated_from_length",
+  "green_source": "osm",
+  "osm_green_ids": [
+   1152773414
+  ],
+  "osm_fairway_ids": [],
+  "confidence": null
+ },
+ {
+  "id": "東7",
+  "course": "東",
+  "no": 7,
+  "par": 4,
+  "hdcp": 9,
+  "yardsA": [
+   361,
+   336,
+   312,
+   280
+  ],
+  "yardsB": [
+   349,
+   324,
+   300,
+   267
+  ],
+  "tee": [
+   36.060848523118494,
+   139.3386681855772
+  ],
+  "green": [
+   36.063569309071426,
+   139.33715847050001
+  ],
+  "tee_source": "estimated_from_length",
+  "green_source": "osm",
+  "osm_green_ids": [
+   1152773415,
+   1152773416
+  ],
+  "osm_fairway_ids": [
+   1165511177
+  ],
+  "confidence": null
+ },
+ {
+  "id": "東8",
+  "course": "東",
+  "no": 8,
+  "par": 3,
+  "hdcp": 2,
+  "yardsA": [
+   210,
+   186,
+   159,
+   128
+  ],
+  "yardsB": [
+   188,
+   164,
+   137,
+   107
+  ],
+  "tee": [
+   36.062802548683116,
+   139.33736038349107
+  ],
+  "green": [
+   36.061104490625,
+   139.3378075375
+  ],
+  "tee_source": "estimated_from_length",
+  "green_source": "osm",
+  "osm_green_ids": [
+   1152773383
+  ],
+  "osm_fairway_ids": [],
+  "confidence": null
+ },
+ {
+  "id": "東9",
+  "course": "東",
+  "no": 9,
+  "par": 4,
+  "hdcp": 7,
+  "yardsA": [
+   374,
+   346,
+   319,
+   287
+  ],
+  "yardsB": [
+   350,
+   321,
+   297,
+   268
+  ],
+  "tee": [
+   36.062280392461986,
+   139.33796173131415
+  ],
+  "green": [
+   36.06249321875,
+   139.33417022916666
+  ],
+  "tee_source": "estimated_from_length",
+  "green_source": "osm",
+  "osm_green_ids": [
+   1148792984,
+   1165511178
+  ],
+  "osm_fairway_ids": [
+   1165511179
+  ],
+  "confidence": null
+ },
+ {
+  "id": "中1",
+  "course": "中",
+  "no": 1,
+  "par": 5,
+  "hdcp": 8,
+  "yardsA": [
+   516,
+   496,
+   474,
+   439
+  ],
+  "yardsB": [
+   496,
+   476,
+   422,
+   387
+  ],
+  "tee": [
+   36.06863994997149,
+   139.3350219363622
+  ],
+  "green": [
+   36.07178265416667,
+   139.331475025
+  ],
+  "tee_source": "estimated_from_length",
+  "green_source": "osm",
+  "osm_green_ids": [
+   1153062500
+  ],
+  "osm_fairway_ids": [
+   1165511161
+  ],
+  "confidence": null
+ },
+ {
+  "id": "中2",
+  "course": "中",
+  "no": 2,
+  "par": 4,
+  "hdcp": 5,
+  "yardsA": [
+   379,
+   351,
+   325,
+   286
+  ],
+  "yardsB": [
+   368,
+   340,
+   300,
+   273
+  ],
+  "tee": [
+   36.07152890084576,
+   139.33120390457015
+  ],
+  "green": [
+   36.068749495238094,
+   139.32942406190477
+  ],
+  "tee_source": "estimated_from_length",
+  "green_source": "osm",
+  "osm_green_ids": [
+   1152773402
+  ],
+  "osm_fairway_ids": [
+   1165511165
+  ],
+  "confidence": null
+ },
+ {
+  "id": "中3",
+  "course": "中",
+  "no": 3,
+  "par": 4,
+  "hdcp": 1,
+  "yardsA": [
+   445,
+   425,
+   401,
+   265
+  ],
+  "yardsB": [
+   359,
+   343,
+   329,
+   193
+  ],
+  "tee": [
+   36.06913474510362,
+   139.32920439383358
+  ],
+  "green": [
+   36.06579664958333,
+   139.33110776375
+  ],
+  "tee_source": "estimated_from_length",
+  "green_source": "osm",
+  "osm_green_ids": [
+   1152773433,
+   1165511168
+  ],
+  "osm_fairway_ids": [],
+  "confidence": null
+ },
+ {
+  "id": "中4",
+  "course": "中",
+  "no": 4,
+  "par": 4,
+  "hdcp": 7,
+  "yardsA": [
+   360,
+   336,
+   310,
+   281
+  ],
+  "yardsB": [
+   336,
+   312,
+   286,
+   258
+  ],
+  "tee": [
+   36.06376896857383,
+   139.3315989716756
+  ],
+  "green": [
+   36.060866304,
+   139.332411616
+  ],
+  "tee_source": "estimated_from_length",
+  "green_source": "osm",
+  "osm_green_ids": [
+   1148793001
+  ],
+  "osm_fairway_ids": [
+   1165511172
+  ],
+  "confidence": null
+ },
+ {
+  "id": "中5",
+  "course": "中",
+  "no": 5,
+  "par": 3,
+  "hdcp": 3,
+  "yardsA": [
+   169,
+   144,
+   121,
+   115
+  ],
+  "yardsB": [
+   154,
+   129,
+   106,
+   100
+  ],
+  "tee": [
+   36.060846659992514,
+   139.33254106693832
+  ],
+  "green": [
+   36.06059047142857,
+   139.3342293095238
+  ],
+  "tee_source": "estimated_from_length",
+  "green_source": "osm",
+  "osm_green_ids": [
+   1148792991
+  ],
+  "osm_fairway_ids": [],
+  "confidence": null
+ },
+ {
+  "id": "中6",
+  "course": "中",
+  "no": 6,
+  "par": 4,
+  "hdcp": 4,
+  "yardsA": [
+   406,
+   381,
+   356,
+   309
+  ],
+  "yardsB": [
+   379,
+   354,
+   282,
+   235
+  ],
+  "tee": [
+   36.06198434702264,
+   139.33535754262329
+  ],
+  "green": [
+   36.058714395652174,
+   139.33629327826085
+  ],
+  "tee_source": "estimated_from_length",
+  "green_source": "osm",
+  "osm_green_ids": [
+   1148801642
+  ],
+  "osm_fairway_ids": [
+   1165511173,
+   1165511174,
+   1165511175
+  ],
+  "confidence": null
+ },
+ {
+  "id": "中7",
+  "course": "中",
+  "no": 7,
+  "par": 3,
+  "hdcp": 2,
+  "yardsA": [
+   207,
+   181,
+   155,
+   123
+  ],
+  "yardsB": [
+   160,
+   146,
+   132,
+   96
+  ],
+  "tee": [
+   36.058365395525584,
+   139.3361607591049
+  ],
+  "green": [
+   36.0600008952381,
+   139.33678177619046
+  ],
+  "tee_source": "estimated_from_length",
+  "green_source": "osm",
+  "osm_green_ids": [
+   1148801639
+  ],
+  "osm_fairway_ids": [],
+  "confidence": null
+ },
+ {
+  "id": "中8",
+  "course": "中",
+  "no": 8,
+  "par": 4,
+  "hdcp": 6,
+  "yardsA": [
+   358,
+   330,
+   303,
+   276
+  ],
+  "yardsB": [
+   348,
+   320,
+   293,
+   263
+  ],
+  "tee": [
+   36.06086618943783,
+   139.33918885863247
+  ],
+  "green": [
+   36.060040283333336,
+   139.34268235
+  ],
+  "tee_source": "estimated_from_length",
+  "green_source": "osm",
+  "osm_green_ids": [
+   1152773445
+  ],
+  "osm_fairway_ids": [
+   1165511149
+  ],
+  "confidence": null
+ },
+ {
+  "id": "中9",
+  "course": "中",
+  "no": 9,
+  "par": 5,
+  "hdcp": 9,
+  "yardsA": [
+   532,
+   507,
+   482,
+   447
+  ],
+  "yardsB": [
+   478,
+   453,
+   428,
+   393
+  ],
+  "tee": [
+   36.06125176010466,
+   139.3408602694991
+  ],
+  "green": [
+   36.06403527142857,
+   139.33667382380952
+  ],
+  "tee_source": "estimated_from_length",
+  "green_source": "osm",
+  "osm_green_ids": [
+   1152773417
+  ],
+  "osm_fairway_ids": [],
+  "confidence": null
+ }
+]

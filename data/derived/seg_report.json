@@ -1,0 +1,28 @@
+{
+ "z": 18,
+ "bbox": [
+  36.0565,
+  139.3257,
+  36.076,
+  139.3463
+ ],
+ "size_px": [
+  4096,
+  4864
+ ],
+ "m_per_px": 0.482709871362319,
+ "missing_tiles": 0,
+ "counts": {
+  "sand": 1213,
+  "water": 141,
+  "green": 52,
+  "fairway": 118
+ },
+ "cover_pct": {
+  "grass": 53.6,
+  "tree": 6.7,
+  "smooth_grass": 28.5,
+  "sand": 3.41,
+  "water": 2.22
+ }
+}

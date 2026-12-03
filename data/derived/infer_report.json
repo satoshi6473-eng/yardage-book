@@ -1,0 +1,186 @@
+{
+ "units": 26,
+ "clubhouse": [
+  36.065413505555554,
+  139.33340480972223
+ ],
+ "courses": {
+  "東": {
+   "cost": 417.712497706742,
+   "alt_cost": 419.9007544270455,
+   "same_as_alt": false,
+   "rows": [
+    {
+     "no": 1,
+     "par": 5,
+     "unit": 5,
+     "kind": "fw",
+     "L_yd": 477,
+     "fw_len_m": 372,
+     "walk_from_prev_m": null
+    },
+    {
+     "no": 2,
+     "par": 3,
+     "unit": 21,
+     "kind": "p3",
+     "L_yd": 189,
+     "fw_len_m": 0,
+     "walk_from_prev_m": 62
+    },
+    {
+     "no": 3,
+     "par": 4,
+     "unit": 6,
+     "kind": "fw",
+     "L_yd": 381,
+     "fw_len_m": 342,
+     "walk_from_prev_m": 155
+    },
+    {
+     "no": 4,
+     "par": 5,
+     "unit": 2,
+     "kind": "fw",
+     "L_yd": 565,
+     "fw_len_m": 391,
+     "walk_from_prev_m": 62
+    },
+    {
+     "no": 5,
+     "par": 4,
+     "unit": 7,
+     "kind": "fw",
+     "L_yd": 372,
+     "fw_len_m": 328,
+     "walk_from_prev_m": 123
+    },
+    {
+     "no": 6,
+     "par": 4,
+     "unit": 18,
+     "kind": "p3",
+     "L_yd": 378,
+     "fw_len_m": 0,
+     "walk_from_prev_m": 13
+    },
+    {
+     "no": 7,
+     "par": 4,
+     "unit": 13,
+     "kind": "fw",
+     "L_yd": 361,
+     "fw_len_m": 198,
+     "walk_from_prev_m": 85
+    },
+    {
+     "no": 8,
+     "par": 3,
+     "unit": 17,
+     "kind": "p3",
+     "L_yd": 210,
+     "fw_len_m": 0,
+     "walk_from_prev_m": 87
+    },
+    {
+     "no": 9,
+     "par": 4,
+     "unit": 9,
+     "kind": "fw",
+     "L_yd": 374,
+     "fw_len_m": 234,
+     "walk_from_prev_m": 131
+    }
+   ]
+  },
+  "中": {
+   "cost": 790.9265500681038,
+   "alt_cost": 792.7460627278683,
+   "same_as_alt": false,
+   "rows": [
+    {
+     "no": 1,
+     "par": 5,
+     "unit": 4,
+     "kind": "fw",
+     "L_yd": 516,
+     "fw_len_m": 402,
+     "walk_from_prev_m": null
+    },
+    {
+     "no": 2,
+     "par": 4,
+     "unit": 14,
+     "kind": "fw",
+     "L_yd": 379,
+     "fw_len_m": 200,
+     "walk_from_prev_m": 37
+    },
+    {
+     "no": 3,
+     "par": 4,
+     "unit": 22,
+     "kind": "p3",
+     "L_yd": 445,
+     "fw_len_m": 0,
+     "walk_from_prev_m": 47
+    },
+    {
+     "no": 4,
+     "par": 4,
+     "unit": 12,
+     "kind": "fw",
+     "L_yd": 360,
+     "fw_len_m": 236,
+     "walk_from_prev_m": 229
+    },
+    {
+     "no": 5,
+     "par": 3,
+     "unit": 15,
+     "kind": "p3",
+     "L_yd": 169,
+     "fw_len_m": 0,
+     "walk_from_prev_m": 12
+    },
+    {
+     "no": 6,
+     "par": 4,
+     "unit": 0,
+     "kind": "fw",
+     "L_yd": 406,
+     "fw_len_m": 386,
+     "walk_from_prev_m": 185
+    },
+    {
+     "no": 7,
+     "par": 3,
+     "unit": 16,
+     "kind": "p3",
+     "L_yd": 207,
+     "fw_len_m": 0,
+     "walk_from_prev_m": 40
+    },
+    {
+     "no": 8,
+     "par": 4,
+     "unit": 10,
+     "kind": "fw",
+     "L_yd": 358,
+     "fw_len_m": 252,
+     "walk_from_prev_m": 237
+    },
+    {
+     "no": 9,
+     "par": 5,
+     "unit": 19,
+     "kind": "p3",
+     "L_yd": 532,
+     "fw_len_m": 0,
+     "walk_from_prev_m": 212
+    }
+   ]
+  },
+  "西": "unsolved"
+ }
+}

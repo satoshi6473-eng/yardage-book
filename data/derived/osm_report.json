@@ -1,0 +1,75 @@
+{
+ "elements": 472,
+ "golf_course": [
+  {
+   "id": 188607333,
+   "type": "way",
+   "name": "おおむらさきゴルフコース",
+   "tags": {
+    "leisure": "golf_course",
+    "name": "おおむらさきゴルフコース",
+    "source": "Bing"
+   },
+   "bounds": {
+    "minlat": 36.0575324,
+    "minlon": 139.3266714,
+    "maxlat": 36.0749598,
+    "maxlon": 139.3453061
+   }
+  },
+  {
+   "id": 592218693,
+   "type": "way",
+   "name": "東松山カントリークラブ",
+   "tags": {
+    "leisure": "golf_course",
+    "name": "東松山カントリークラブ"
+   },
+   "bounds": {
+    "minlat": 36.0625477,
+    "minlon": 139.3720889,
+    "maxlat": 36.0757383,
+    "maxlon": 139.387587
+   }
+  },
+  {
+   "id": 814151141,
+   "type": "way",
+   "name": "高根カントリークラブ",
+   "tags": {
+    "leisure": "golf_course",
+    "name": "高根カントリークラブ"
+   },
+   "bounds": {
+    "minlat": 36.0790344,
+    "minlon": 139.3423616,
+    "maxlat": 36.1005532,
+    "maxlon": 139.3507978
+   }
+  }
+ ],
+ "golf_tags": {
+  "cartpath": 4,
+  "green": 94,
+  "bunker": 229,
+  "fairway": 51,
+  "tee": 24,
+  "driving_range": 1
+ },
+ "holes": [],
+ "greens": 94,
+ "tees": 24,
+ "bunkers": 229,
+ "water": 63,
+ "fairways": 51,
+ "verdict": {
+  "course_polygon": true,
+  "hole_lines": 0,
+  "hole_numbers": 0,
+  "greens": 94,
+  "tees": 24,
+  "bunkers": 229,
+  "water": 63,
+  "fairways": 51
+ }
+}
