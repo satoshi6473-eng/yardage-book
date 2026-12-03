@@ -55,15 +55,20 @@ def main():
 );
 out body geom;"""
     osm = None
-    for ep in ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']:
-        r = curl(ep, data=q)
-        if r and not r.startswith('__ERR__'):
-            try:
-                osm = json.loads(r); man['steps']['osm'] = {'endpoint': ep, 'elements': len(osm.get('elements', []))}; break
-            except Exception as e:
-                man['steps']['osm'] = {'endpoint': ep, 'error': 'bad json: ' + str(e)[:200]}
-        else:
-            man['steps']['osm'] = {'endpoint': ep, 'error': (r or 'no response')[:300]}
+    # 両エンドポイントとも断続的に落ちる(接続リセット/HTMLエラー応答)ため、複数ラウンド試す
+    for rnd in range(8):
+        for ep in ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']:
+            r = curl(ep, data=q, retries=1, timeout=150)
+            if r and not r.startswith('__ERR__'):
+                try:
+                    osm = json.loads(r); man['steps']['osm'] = {'endpoint': ep, 'elements': len(osm.get('elements', [])), 'attempts': rnd + 1}; break
+                except Exception as e:
+                    man['steps']['osm'] = {'endpoint': ep, 'error': 'bad json: ' + r[:300].replace('\n', ' ')}
+            else:
+                man['steps']['osm'] = {'endpoint': ep, 'error': (r or 'no response')[:300]}
+            print('osm fail', rnd, ep, man['steps']['osm'].get('error', '')[:120], flush=True)
+            time.sleep(10)
+        if osm: break
     if osm:
         json.dump(osm, open(os.path.join(OUT, 'osm_golf.json'), 'w'), ensure_ascii=False)
         tags = {}
